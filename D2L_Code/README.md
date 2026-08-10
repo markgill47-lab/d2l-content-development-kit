@@ -22,7 +22,7 @@ privately, to its own IT.
 **What this means for you:** entries in `harness/tenant-profile.json` are a
 starting point, not gospel for your tenant. Several are marked
 `verified: false`, and the lint names them on every run. Measure before you rely
-on one â€” that habit is the actual product here.
+on one — that habit is the actual product here.
 
 ## Start
 
