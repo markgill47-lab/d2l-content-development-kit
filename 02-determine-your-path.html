@@ -52,32 +52,37 @@
     text-transform:uppercase;color:var(--faint);padding:20px 0 4px;
     border-bottom:1px solid #F4EFE7;margin-bottom:2px;}
   #cdk .grouphead:first-child{padding-top:14px;}
-  #cdk .q{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
-    padding:18px 0;border-bottom:1px solid #F4EFE7;}
+
+  #cdk .q{padding:20px 0;border-bottom:1px solid #F4EFE7;}
   #cdk .q:last-of-type{border-bottom:0;}
+  #cdk .qhead{display:flex;align-items:flex-start;gap:14px;}
   #cdk .q .t{display:flex;align-items:flex-start;gap:12px;font-size:15.5px;
-    line-height:1.5;max-width:56ch;color:var(--ink);}
+    line-height:1.5;max-width:54ch;color:var(--ink);flex:1;}
   #cdk .q .t::before{content:"";margin-top:7px;flex:none;width:0;height:0;
     border-left:5px solid transparent;border-right:5px solid transparent;
     border-bottom:8px solid var(--cardinal);}
   #cdk .q .n{font-family:var(--mono);font-size:12px;color:var(--faint);margin-right:2px;}
+  #cdk .q.is-live .t{font-weight:600;}
 
   #cdk .help{font:600 13px/1 var(--text);padding:9px 13px;border:1px solid var(--warm-b);
-    border-radius:20px;background:var(--sand);color:var(--muted);cursor:pointer;white-space:nowrap;}
+    border-radius:20px;background:var(--sand);color:var(--muted);cursor:pointer;
+    white-space:nowrap;flex:none;}
   #cdk .help:hover{background:var(--blush);border-color:var(--blush-b);color:var(--cardinal);}
   #cdk .help:focus-visible{outline:3px solid var(--cardinal);outline-offset:2px;}
 
-  #cdk .toggle{display:flex;border:1px solid var(--warm-b);border-radius:24px;overflow:hidden;}
-  #cdk .toggle button{font:700 14px/1 var(--text);padding:10px 19px;border:0;
-    background:#fff;color:var(--muted);cursor:pointer;min-width:64px;}
-  #cdk .toggle button + button{border-left:1px solid var(--warm-b);}
-  #cdk .toggle button:hover{background:var(--sand);}
-  #cdk .toggle button[aria-pressed="true"]{background:var(--cardinal);color:#fff;}
-  #cdk .toggle button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;}
+  #cdk .opts{display:flex;flex-direction:column;gap:8px;margin:14px 0 0 22px;max-width:60ch;}
+  #cdk .opt{display:flex;align-items:flex-start;gap:11px;padding:11px 15px;
+    border:1px solid var(--warm-b);border-radius:14px;background:#fff;cursor:pointer;
+    font-size:14.5px;line-height:1.45;color:var(--body);}
+  #cdk .opt:hover{border-color:var(--blush-b);background:var(--blush);}
+  #cdk .opt input{margin:2px 0 0;accent-color:var(--cardinal);flex:none;}
+  #cdk .opt.is-on{border-color:var(--cardinal);background:var(--blush);
+    color:var(--ink);font-weight:600;}
+  #cdk .opt.has-focus{outline:3px solid var(--ink);outline-offset:2px;}
 
   #cdk .panel{background:var(--sand);border:1px solid var(--divider);
     border-left:4px solid var(--cardinal);border-radius:0 14px 14px 0;
-    padding:20px 24px;margin:0 0 18px;}
+    padding:20px 24px;margin:14px 0 0;}
   #cdk .panel[hidden]{display:none;}
   #cdk .panel > p:first-child{margin-top:0;}
   #cdk .panel p{margin:0 0 14px;font-size:15px;line-height:1.6;max-width:62ch;}
@@ -87,11 +92,10 @@
   #cdk .eg .who{font-family:var(--warm);font-size:13px;font-weight:700;
     color:var(--cardinal);display:block;margin-bottom:2px;}
   #cdk .eg .what{font-size:14.5px;line-height:1.55;}
-  #cdk .yn{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px;}
-  @media (max-width:620px){#cdk .yn{grid-template-columns:1fr;}}
-  #cdk .yn div{font-size:14.5px;line-height:1.55;}
-  #cdk .yn .lab{font-family:var(--warm);font-weight:700;font-size:13px;
-    display:block;margin-bottom:3px;color:var(--ink);}
+  #cdk .picks{margin:0;padding:0;list-style:none;}
+  #cdk .picks li{font-size:14.5px;line-height:1.55;margin-bottom:9px;}
+  #cdk .picks .lab{font-family:var(--warm);font-weight:700;font-size:13px;
+    display:block;margin-bottom:2px;color:var(--ink);}
 
   #cdk .actions{margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
   #cdk .actions button{font:600 14px/1 var(--text);padding:11px 18px;
@@ -124,8 +128,8 @@
     text-transform:uppercase;letter-spacing:-.01em;font-size:29px;
     color:var(--cream);position:relative;z-index:2;max-width:78%;}
 
-  #cdk .result.is-conflict{border-color:var(--blush-b);}
-  #cdk .result.is-conflict .bar{background:var(--blush);border-bottom-color:var(--blush-b);}
+  #cdk .result.is-trade{border-color:var(--blush-b);}
+  #cdk .result.is-trade .bar{background:var(--blush);border-bottom-color:var(--blush-b);}
 
   #cdk .lead{margin:0 0 18px;font-size:15.5px;line-height:1.6;max-width:70ch;}
   #cdk .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
@@ -139,6 +143,42 @@
     border-left:4px solid transparent;border-right:4px solid transparent;
     border-bottom:7px solid var(--divider);}
   #cdk .cols .cost li::before{border-bottom-color:var(--cardinal);}
+
+  /* The trade-off resolver. A collision is a choice to make, not a dead end,
+     so these have to read as the primary action of the panel. */
+  #cdk .choices{display:flex;gap:11px;flex-wrap:wrap;margin:4px 0 0;}
+  #cdk .choices button{flex:1 1 220px;display:flex;flex-direction:column;text-align:left;
+    font:700 14.5px/1.35 var(--text);padding:15px 18px;border:1px solid var(--cardinal);
+    border-radius:16px;background:#fff;color:var(--cardinal);cursor:pointer;}
+  #cdk .choices button:hover{background:var(--cardinal);color:#fff;}
+  #cdk .choices button:hover .sub{color:#F4C9CF;}
+  #cdk .choices button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+  /* margin-top:auto keeps the descriptions on a common baseline when one of the
+     titles wraps to a second line and the others do not. */
+  #cdk .choices .sub{display:block;font-weight:400;font-size:12.5px;line-height:1.45;
+    margin-top:auto;padding-top:7px;color:var(--muted);}
+
+  #cdk .plan{margin:2px 0 0;padding:0;list-style:none;counter-reset:planstep;}
+  #cdk .plan li{position:relative;padding:0 0 0 42px;margin-bottom:16px;}
+  #cdk .plan li:last-child{margin-bottom:0;}
+  #cdk .plan li::before{counter-increment:planstep;content:counter(planstep);
+    position:absolute;left:0;top:-2px;width:27px;height:27px;border-radius:50%;
+    background:var(--cardinal);color:#fff;font:700 13px/27px var(--text);text-align:center;}
+  #cdk .plan .pt{display:block;font-family:var(--warm);font-weight:700;font-size:15px;
+    color:var(--ink);margin-bottom:3px;}
+  #cdk .plan .pd{font-size:14.5px;line-height:1.55;}
+
+  /* Echoing the answers back is what makes a collision legible: the panel can
+     name the two things the person actually said, rather than a generic pair. */
+  #cdk .echo{margin-top:20px;padding-top:16px;border-top:1px solid #F4EFE7;}
+  #cdk .echo strong{display:block;margin-bottom:9px;font-family:var(--mono);
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);font-weight:400;}
+  #cdk .echo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;}
+  #cdk .echo li{font-size:12.5px;line-height:1.4;padding:5px 12px;border-radius:20px;
+    background:var(--sand);border:1px solid var(--warm-b);color:var(--muted);}
+  #cdk .echo li.key{border-color:var(--blush-b);background:var(--blush);
+    color:var(--cardinal);font-weight:600;}
 
   #cdk .next,#cdk .caveat{margin-top:20px;padding-top:16px;border-top:1px solid #F4EFE7;
     font-size:14.5px;line-height:1.55;max-width:72ch;}
@@ -154,6 +194,10 @@
     border:1px solid var(--cardinal);border-radius:24px;background:#fff;
     color:var(--cardinal);cursor:pointer;}
   #cdk .override button:hover{background:var(--cardinal);color:#fff;}
+
+  #cdk .undo{margin-top:14px;font-size:13.5px;color:var(--muted);}
+  #cdk .undo button{font:600 13.5px/1 var(--text);padding:0;border:0;background:none;
+    color:var(--cardinal);cursor:pointer;text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -215,19 +259,22 @@
   <div class="wrap">
 
     <div class="intro">
-      <p>Eleven questions about what you want to build. This tells you which of the four
+      <p>A handful of questions about what you are making. This tells you which of the four
          approaches fits, and just as importantly, <strong>what that approach will cost
          you</strong>.</p>
-      <p>They come in three groups: <strong>what it is</strong>, <strong>where it
-         belongs</strong>, and <strong>what it has to do</strong>. The middle group is the
-         one people skip, and it is the one that causes the most rework.</p>
-      <p>Not sure what a question is asking? Every one has a <strong>What does this
-         mean?</strong> button with worked examples from two very different disciplines.
+      <p>They arrive <strong>one at a time</strong>, and later ones depend on your earlier
+         answers, so you will not be asked anything whose answer cannot change the result. The
+         questions are about your teaching situation, not about D2L &mdash; you should not need
+         to know anything about the platform to answer them.</p>
+      <p>Some combinations genuinely cannot be one object. When that happens you will get
+         <strong>a choice</strong>, not a wall: which of the two matters more, or a plan for
+         building both. Not sure what a question is asking? Every one has a <strong>What does
+         this mean?</strong> button with worked examples from two very different disciplines.
          Everything here comes from testing against our own D2L, not vendor documentation.</p>
     </div>
 
     <div class="sec"><span class="tri"></span><h2>The questions</h2><div class="rule"></div>
-      <span class="note">answer what you can</span></div>
+      <span class="note" id="chNote">one at a time</span></div>
 
     <div class="qlist" id="chQuestions"></div>
 
@@ -239,11 +286,11 @@
     <div class="result is-idle" id="chResult" role="status" aria-live="polite">
       <div class="bar">
         <span class="kick">Recommendation</span>
-        <h2 id="chTitle">Answer the questions above</h2>
+        <h2 id="chTitle">Answer the first question</h2>
       </div>
       <div class="body">
-        <p class="lead" id="chLead">The recommendation updates as you answer. You do not have
-           to answer all eleven; it will tell you as soon as it can.</p>
+        <p class="lead" id="chLead">The recommendation updates as you go, and it will tell you as
+           soon as it can rather than making you finish.</p>
         <div id="chDetail"></div>
       </div>
     </div>
@@ -256,9 +303,10 @@
   'use strict';
 
   /* Storage is shared with the entire LMS and it throws rather than returning
-     null, so: namespace every key, and wrap every access. The v2 suffix retires
-     answers saved against the old eight-question set. */
-  var NS = 'scsu:activitychooser:v2:';
+     null, so: namespace every key, and wrap every access. The v3 suffix retires
+     answers saved against the older yes/no question sets, whose values are not
+     shaped like these. */
+  var NS = 'scsu:activitychooser:v3:';
   function lsGet(key, fallback) {
     try {
       var v = localStorage.getItem(NS + key);
@@ -269,216 +317,311 @@
     try { localStorage.setItem(NS + key, JSON.stringify(val)); } catch (e) { /* fine */ }
   }
 
+  function merge(a, b) {
+    var out = {}, k;
+    for (k in a) { if (Object.prototype.hasOwnProperty.call(a, k)) out[k] = a[k]; }
+    for (k in b) { if (Object.prototype.hasOwnProperty.call(b, k)) out[k] = b[k]; }
+    return out;
+  }
+
   /* --------------------------------------------------------- content */
 
-  /* Ids are semantic, not positional, so the routing below reads as prose and
-     the display order can change without renumbering anything. */
+  /* Ids are semantic, not positional. Questions carry a `when` so the set
+     adapts: nobody should answer a question whose answer cannot change the
+     outcome. Answers are strings rather than booleans, because the old yes/no
+     pairs were hiding three-way decisions and forcing people to guess which
+     half of an either/or a "Yes" attached to. */
   var QUESTIONS = [
     {
-      id: 'quiz',
-      group: 'First, what is it really',
-      t: 'Is what you are describing basically a quiz, a survey, or a discussion?',
+      id: 'kind',
+      group: 'First, what is it',
+      t: 'Which of these is closest to what you are making?',
+      opts: [
+        ['activity',  'An activity students work through and finish'],
+        ['standing',  'A standing part of the course — a notice, a status panel, a reminder'],
+        ['reference', 'Reference material students open when they need it']
+      ],
       help: {
-        plain: 'We are asking what the activity <em>is</em> underneath, not whether you like ' +
-               'how D2L\'s version of it looks. Strip away how you picture it on screen. If what ' +
-               'is left is questions with answers, a poll, or a threaded conversation, then it is ' +
-               'one of these.',
+        plain: 'This one decides the most, so it is worth a moment. The question is not what it ' +
+               'looks like, it is what it does to a student’s week. Does it have a finish ' +
+               'line? Does it need to catch someone who was not looking for it? Or do they come ' +
+               'to it already knowing they need it?',
         egs: [
-          ['In studio art', 'Showing twenty slides and asking students to identify period and medium, ' +
-            'then recording a score. That is a quiz, even if you picture it looking like a gallery wall.'],
-          ['In computer science', 'Ten questions on Big-O notation, marked automatically. That is a ' +
-            'quiz, even if you picture it inside a code editor.']
+          ['In studio art', 'A colour-relationship worksheet is an activity — you finish it ' +
+            'and move on. A note of whose critique is up this week is standing: nobody would go ' +
+            'looking for it, but seeing it in passing changes what they prepare. A glossary of ' +
+            'terms is reference.'],
+          ['In computer science', 'A pointer-arithmetic drill is an activity. A notice that the ' +
+            'lab machines have a new compiler is standing — useful to everyone, and nobody ' +
+            'would navigate to a page called Toolchain Notices. A syntax cheat sheet is reference.']
         ],
-        yes: 'Underneath, it is questions and answers, a poll, or a conversation.',
-        no: 'The interaction itself is the point. Dragging labels onto a diagram, exploring a ' +
-            'simulation, stepping through a process, building something.'
+        picks: [
+          'there is a point where a student is done with it and would not come back',
+          'it has no finish line, and its value depends on reaching the people who would never ' +
+            'think to go looking — usually the ones who most need it',
+          'students come to it because they know they need it, or because you sent them'
+        ]
+      }
+    },
+    {
+      id: 'quiz',
+      when: function (a) { return a.kind === 'activity'; },
+      t: 'Underneath how you picture it, is it questions and answers, a poll, or a threaded conversation?',
+      opts: [['yes', 'Yes, that is what it is underneath'], ['no', 'No, the interaction itself is the point']],
+      help: {
+        plain: 'We are asking what the activity <em>is</em> underneath, not whether you like how ' +
+               'D2L’s version of it looks. Strip away how you picture it on screen. If what ' +
+               'is left is questions with answers, a poll, or a threaded conversation, then it is ' +
+               'one of these, and D2L already has a tool for it.',
+        egs: [
+          ['In studio art', 'Showing twenty slides and asking students to identify period and ' +
+            'medium, then recording a score. That is a quiz, even if you picture it looking like ' +
+            'a gallery wall.'],
+          ['In computer science', 'Ten questions on Big-O notation, marked automatically. That is ' +
+            'a quiz, even if you picture it inside a code editor.']
+        ],
+        picks: [
+          'stripping away the presentation leaves questions with answers, a poll, or a conversation',
+          'the interaction is the point — dragging labels onto a diagram, exploring a ' +
+            'simulation, stepping through a process, building something'
+        ]
+      }
+    },
+
+    {
+      id: 'placement',
+      group: 'Then, where it goes',
+      when: function (a) { return a.kind === 'activity'; },
+      t: 'Where does it need to be?',
+      opts: [
+        ['destination', 'In among the course material, where students go to find things'],
+        ['homepage',    'On the course homepage, in front of everyone, whether they went looking or not']
+      ],
+      help: {
+        plain: 'Most activities are destinations: you tell students it exists, and they go to it. ' +
+               'A few have to be the other thing — present on the homepage, seen by people who ' +
+               'were not looking. That is a different kind of object with different limits, so it ' +
+               'is worth being deliberate rather than defaulting.',
+        egs: [
+          ['In studio art', 'A colour-relationship worksheet belongs in the week it goes with. A ' +
+            'weekly check-in that only works if everyone actually does it might have to be on the ' +
+            'homepage, where nobody can miss it.'],
+          ['In computer science', 'A pointer-arithmetic drill belongs beside the reading. A ' +
+            '&ldquo;have you set up your toolchain yet?&rdquo; step in week one might have to be ' +
+            'on the homepage, because the students who have not are the ones not reading.']
+        ],
+        picks: [
+          'students will come to it, because you sent them or because they know they need it',
+          'it only does its job if it reaches people who would not have gone looking'
+        ]
+      }
+    },
+    {
+      id: 'grading',
+      group: 'And what it has to do',
+      when: function (a) { return a.kind === 'activity'; },
+      t: 'When a student finishes it, how does it get marked?',
+      opts: [
+        ['auto',   'A score should land in my gradebook by itself'],
+        ['manual', 'I will look at the work and enter a mark'],
+        ['none',   'It is not graded']
+      ],
+      help: {
+        plain: 'Some activities can push a number into your D2L gradebook on their own. Others ' +
+               'produce something you look at and mark yourself. This is a real fork rather than ' +
+               'a preference: only one of the four avenues can post a score without you, and ' +
+               'choosing it costs you several other things.',
+        egs: [
+          ['In studio art', 'A colour-relationship drill that checks the student’s choices ' +
+            'and records 8 out of 10 without you doing anything. Against that, a sketchbook ' +
+            'exercise you were always going to look at yourself.'],
+          ['In computer science', 'A pointer-arithmetic exercise that marks itself. Against that, ' +
+            'a design rationale you read and respond to.']
+        ],
+        picks: [
+          'you want the number in the gradebook without touching it',
+          'you will be looking at the work anyway, so typing a number is no extra burden',
+          'it is practice, warm-up, or exploration, and no mark is involved'
+        ]
       }
     },
     {
       id: 'highStakes',
-      t: 'Does this count toward a grade in a way where it would matter if a student could read the answer key?',
+      when: function (a) { return a.grading === 'auto' || a.grading === 'manual'; },
+      t: 'Would it be a real problem if a student could read the answer key?',
+      opts: [['yes', 'Yes, that would matter'], ['no', 'Not really']],
       help: {
-        plain: 'Anything we build custom runs on the student\'s own computer. Everything it knows ' +
-               'travels there too, including which answers are correct. A student who knows how to ' +
-               'look can read it. There is no way around this in a custom build.',
+        plain: 'Anything we build custom runs on the student’s own computer. Everything it ' +
+               'knows travels there too, including which answers are correct. A student who knows ' +
+               'how to look can read it. There is no way around this in a custom build — only ' +
+               'D2L Quizzes keeps the key on the server.',
         egs: [
-          ['In studio art', 'A weekly reading check worth two points, where the real purpose is that ' +
-            'they did the reading. A student who cheats it mostly cheats themselves. Probably fine.'],
+          ['In studio art', 'A weekly reading check worth two points, where the real purpose is ' +
+            'that they did the reading. A student who cheats it mostly cheats themselves. ' +
+            'Probably fine.'],
           ['In computer science', 'A midterm worth twenty percent. A student reading the key is a ' +
-            'serious problem, and you would have to defend the grade if challenged.']
+            'serious problem, and you would have to defend the grade if it were challenged.']
         ],
-        yes: 'A student getting full marks without knowing the material would be a real problem.',
-        no: 'It is practice or formative, or worth little enough that you would rather have the ' +
-            'better activity than the tighter security.'
-      }
-    },
-
-    {
-      id: 'ambient',
-      group: 'Then, where does it belong',
-      t: 'Does a student have to decide to look at it, or should it just be there?',
-      help: {
-        plain: 'This is the difference between something a student <em>goes to</em> and something ' +
-               'that is simply present. A page has to be found, which means the student already ' +
-               'knew they needed it. A panel on the course homepage does not.',
-        egs: [
-          ['In studio art', 'A note of whose critique is up this week. Nobody would think to go ' +
-            'looking for it, but seeing it in passing changes what they prepare.'],
-          ['In computer science', 'A notice that the lab machines have a new compiler version. ' +
-            'Useful to everyone, and nobody would ever navigate to a page called Toolchain Notices.']
-        ],
-        yes: 'It should be in front of them. Its value depends on reaching people who would not ' +
-             'go looking, which is usually the people who most need it.',
-        no: 'Students will come to it, because they know they need it or because you sent them.'
+        picks: [
+          'a student getting full marks without knowing the material would be a real problem',
+          'it is practice or formative, or worth little enough that you would rather have the ' +
+            'better activity than the tighter security'
+        ]
       }
     },
     {
-      id: 'finished',
-      t: 'Is there a point at which a student is finished with it?',
+      id: 'sitting',
+      when: function (a) { return a.kind === 'activity'; },
+      t: 'Can a student get through it in one sitting?',
+      opts: [
+        ['one',    'Yes — one sitting, at one computer'],
+        ['resume', 'No — they will come back to it, possibly on a different computer']
+      ],
       help: {
-        plain: 'Ask whether there is a moment where a student is done and would not come back. ' +
-               'Anything with a finish line needs a beginning, an end, and somewhere to record ' +
-               'that it happened. Ambient things have none of those.',
+        plain: 'This is about whether progress has to follow the person. Most of what we build ' +
+               'remembers things in the browser it is open in, which means a student who moves ' +
+               'from a lab machine to their laptop starts again, and two students sharing a lab ' +
+               'machine share their progress. Carrying progress with the person is harder and ' +
+               'rules some options out.',
         egs: [
-          ['In studio art', 'A colour-relationship worksheet has an end. You complete it and move on.'],
-          ['In computer science', 'A panel showing your current standing has no end. You glance at ' +
-            'it all term and it is never finished.']
-        ],
-        yes: 'There is a point where a student completes it and is done.',
-        no: 'It is a standing thing they look at repeatedly, or information that is simply true.'
-      }
-    },
-
-    {
-      id: 'autoGrade',
-      group: 'Finally, what must it do',
-      t: 'Does a score need to reach the gradebook on its own, without you entering it?',
-      help: {
-        plain: 'Some activities can push a number into your D2L gradebook by themselves. Others ' +
-               'produce something you look at and grade yourself. This asks which you want.',
-        egs: [
-          ['In studio art', 'A colour-relationship drill that checks the student\'s choices and ' +
-            'records 8 out of 10 without you doing anything.'],
-          ['In computer science', 'A pointer-arithmetic exercise that marks itself and records the score.']
-        ],
-        yes: 'You want the number to appear in the gradebook without you touching it.',
-        no: 'You will be looking at the work anyway, so typing a number is no extra burden. Or it ' +
-            'is not graded at all.'
-      }
-    },
-    {
-      id: 'crossDevice',
-      t: 'Does it need to remember where a student left off, even on a different computer?',
-      help: {
-        plain: 'This is about whether progress has to follow the person, or whether starting over ' +
-               'is acceptable. Following the person is harder and rules some options out.',
-        egs: [
-          ['In studio art', 'A long visual analysis worksheet started on a lab machine during class ' +
-            'and finished at home that evening.'],
+          ['In studio art', 'A long visual analysis worksheet started on a lab machine during ' +
+            'class and finished at home that evening.'],
           ['In computer science', 'A multi-stage exercise students work through across a week.']
         ],
-        yes: 'A student losing their place because they switched machines would be a real problem.',
-        no: 'It is short enough to do in one sitting, or starting fresh is genuinely fine.'
+        picks: [
+          'it is short enough to do in one go, or starting fresh is genuinely fine',
+          'a student losing their place because they switched machines would be a real problem'
+        ]
       }
     },
     {
-      id: 'roleAware',
-      t: 'Does it need to show different things to students than it shows you or a TA?',
+      id: 'identity',
+      t: 'Does it need to know who is using it?',
+      opts: [
+        ['person', 'Yes — their name, or their own grades or progress from this course'],
+        ['role',   'Only enough to show instructors and TAs something students do not see'],
+        ['none',   'No — it behaves the same for everyone who opens it']
+      ],
       help: {
-        plain: 'This asks whether one thing has to behave differently depending on who opened it. ' +
-               'Note this is about <em>different content</em>. If the instructor material must be ' +
-               'genuinely impossible for a student to reach, that is the next question, and it has ' +
-               'a different answer.',
+        plain: 'Two things are bundled here because they cost the same: knowing <em>which ' +
+               'person</em> is looking, and knowing <em>what job</em> they have in the course. ' +
+               'Note that the middle answer means different content on screen. If the staff ' +
+               'material has to be genuinely unreachable rather than merely not shown, that is ' +
+               'the next question, and it has a different answer.',
         egs: [
-          ['In studio art', 'Students see the critique prompt; you see the same thing with your ' +
-            'marking notes attached.'],
-          ['In computer science', 'Students see the exercise; TAs additionally see the three ' +
-            'mistakes people usually make.']
+          ['In studio art', '&ldquo;Welcome back, Priya. You have looked at 4 of the 12 works so ' +
+            'far&rdquo; needs the person. Students seeing the critique prompt while you see the ' +
+            'same thing with your marking notes attached needs only the role.'],
+          ['In computer science', 'Showing a student their own current grade needs the person. ' +
+            'TAs additionally seeing the three mistakes people usually make needs only the role.']
         ],
-        yes: 'One thing, different content depending on who is looking.',
-        no: 'Everyone sees the same thing, or a separate instructor page is fine.'
+        picks: [
+          'it needs the individual’s identity, or live course data about them, to work',
+          'one thing, different content depending on who opened it, and it would not be a ' +
+            'disaster if a student saw the staff half',
+          'everyone sees the same thing, or a separate instructor page is fine'
+        ]
       }
     },
     {
-      id: 'mustHide',
-      t: 'Must a student be genuinely unable to see part of it, even if they go looking?',
+      id: 'hidden',
+      t: 'Is there anything in it a student must not be able to reach, even by viewing the page source?',
+      opts: [['yes', 'Yes, a student finding it would be a real problem'], ['no', 'No, or it would not matter much']],
       help: {
-        plain: 'This is stronger than the last question. Not "students would not bother reading ' +
-               'it", but "a student must not be able to reach this even by looking at the page ' +
-               'source". Only one option can actually guarantee that, because D2L enforces it on ' +
-               'the server rather than in code the student can read.',
+        plain: 'This is stronger than the last question. Not &ldquo;students would not think to ' +
+               'look&rdquo;, but &ldquo;a determined student must not be able to get at ' +
+               'this&rdquo;. Anything that reaches the browser can be read. Only a homepage ' +
+               'widget can withhold it, because D2L decides on the server whether to send it at ' +
+               'all, rather than your code pretending not to show it.',
         egs: [
           ['In studio art', 'Your grading notes and exemplar responses, kept in the course beside ' +
             'the assignment rather than in a separate document on your laptop.'],
           ['In computer science', 'The reference solution and the marking scheme, visible to you ' +
             'and your TAs and to nobody else, sitting right where you teach from.']
         ],
-        yes: 'A student finding this would be a real problem.',
-        no: 'It is merely tidier if students do not see it, or it would not matter much.'
+        picks: [
+          'a student finding this would be a real problem',
+          'it is merely tidier if students do not see it, or there is nothing sensitive in it'
+        ]
       }
     },
-    {
-      id: 'learnerData',
-      t: 'Does it need the student name, or real data from this course?',
-      help: {
-        plain: 'This asks whether it needs to know <em>who</em> is using it, or needs to pull ' +
-               'anything live out of D2L, such as grades, due dates, or submissions.',
-        egs: [
-          ['In studio art', '"Welcome back, Priya. You have looked at 4 of the 12 works so far."'],
-          ['In computer science', 'Showing a student their own current grade so they can see what ' +
-            'a resubmission would do.']
-        ],
-        yes: 'It needs the person\'s identity or live course data to work.',
-        no: 'It behaves identically for anybody who opens it.'
-      }
-    },
+
     {
       id: 'revisedOften',
-      t: 'Do you expect to revise it often once it is live?',
+      group: 'Last, how you will look after it',
+      when: function (a) { return tieBreak(a); },
+      t: 'Do you expect to keep changing it after students have started using it?',
+      opts: [['yes', 'Yes, repeatedly during the term'], ['no', 'No, I will build it and mostly leave it alone']],
       help: {
-        plain: 'How often you expect to change it <em>after</em> students have started using it. ' +
-               'Some approaches make edits nearly free; others make every change a small production.',
+        plain: 'How often you expect to change it <em>after</em> it is live. Some approaches make ' +
+               'edits nearly free; others make every change a small production.',
         egs: [
           ['In studio art', 'Adding images and prompts as the term unfolds, reacting to what the ' +
             'class is struggling with.'],
           ['In computer science', 'Fixing wording, adding test cases, adjusting difficulty after ' +
             'seeing the first submissions.']
         ],
-        yes: 'You expect to change it repeatedly during the term.',
-        no: 'You will build it, check it, and mostly leave it alone.'
+        picks: [
+          'you expect to change it repeatedly once students are using it',
+          'you will build it, check it, and largely leave it alone'
+        ]
       }
     },
     {
       id: 'needsDeps',
-      t: 'Does it need a charting library, a database, or anything fetched from the internet while it runs?',
+      when: function (a) { return tieBreak(a); },
+      t: 'Does it need to fetch anything while it runs — a charting library, a database, a live feed?',
+      opts: [['yes', 'Yes, it depends on something it fetches'], ['no', 'No, everything can ship inside the file']],
       help: {
-        plain: 'This asks whether it can be one self-contained file, or whether it has to reach out ' +
-               'to something else while a student is using it. Campus network policy can block ' +
-               'outside requests, so anything that depends on them can fail for some students.',
+        plain: 'This asks whether it can be one self-contained file, or whether it has to reach ' +
+               'out to something else while a student is using it. Campus network policy can ' +
+               'block outside requests, so anything that depends on them can fail for some ' +
+               'students and not others.',
         egs: [
           ['In studio art', 'A deep-zoom viewer for very high resolution images, using an ' +
             'off-the-shelf library rather than writing one.'],
-          ['In computer science', 'A plotting library for rendering graphs, or a live data feed the ' +
-            'activity queries as it runs.']
+          ['In computer science', 'A plotting library for rendering graphs, or a live data feed ' +
+            'the activity queries as it runs.']
         ],
-        yes: 'It depends on something it has to fetch while running.',
-        no: 'Everything it needs can ship inside the file itself.'
+        picks: [
+          'it depends on something it has to fetch while running',
+          'everything it needs can ship inside the file itself'
+        ]
       }
     }
   ];
 
-  var answers = lsGet('answers', {});
-  var overrides = lsGet('overrides', {});
+  var answers     = lsGet('answers', {});
+  var overrides   = lsGet('overrides', {});
+  var resolutions = lsGet('resolutions', {});
+
+  /* Short phrases for echoing an answer back. A null means the answer is true
+     but not worth taking up space in the summary. */
+  var ECHO = {
+    kind:         { activity:'students finish it', standing:'simply present, not somewhere they go',
+                    reference:'they consult it when needed' },
+    quiz:         { yes:'underneath, a quiz or discussion', no:null },
+    placement:    { destination:'students go to it', homepage:'it has to be on the homepage' },
+    grading:      { auto:'a score posts itself', manual:'you mark it yourself', none:'not graded' },
+    highStakes:   { yes:'a readable answer key would matter', no:null },
+    sitting:      { one:'one sitting', resume:'they resume it, maybe elsewhere' },
+    identity:     { person:'it knows the individual student', role:'staff see more than students',
+                    none:'the same for everyone' },
+    hidden:       { yes:'holds material students must not reach', no:null },
+    revisedOften: { yes:'you will keep changing it', no:null },
+    needsDeps:    { yes:'it fetches things while running', no:null }
+  };
 
   var OUT = {
     idle: {
-      cls: 'is-idle', kicker: 'Recommendation', title: 'Answer the questions above',
-      lead: 'The recommendation updates as you answer. You do not have to answer all eleven; ' +
-            'it will tell you as soon as it can.'
+      cls: 'is-idle', kicker: 'Recommendation', title: 'Answer the first question',
+      lead: 'The recommendation updates as you go, and it will tell you as soon as it can rather ' +
+            'than making you finish.'
     },
 
     native: {
       cls: 'is-advice', kicker: 'Worth considering first', title: 'D2L already has a tool for this',
+      drivers: ['quiz'],
       lead: 'Quizzes, Surveys and Discussions do this without anyone building anything, and they ' +
             'handle grading, accommodations and accessibility for you. That is worth a look before ' +
             'committing to a custom build.',
@@ -498,6 +641,7 @@
 
     highstakes: {
       cls: 'is-advice', kicker: 'Please read this one', title: 'The answer key will be readable',
+      drivers: ['highStakes'],
       lead: 'Anything we build custom runs in the student browser, so the answer key travels to the ' +
             'student and can be read by anyone who knows how to look. There is no way to prevent ' +
             'this in a custom build. Only D2L Quizzes keeps the key on the server.',
@@ -515,6 +659,7 @@
 
     widget: {
       cls: '', kicker: 'Your path', title: 'A homepage widget',
+      drivers: ['kind', 'placement'],
       lead: 'A panel on the course homepage. Students see it without navigating anywhere, because ' +
             'it is not somewhere they go; it is simply part of the space. It is also the only ' +
             'option that can hide something from students in a way D2L enforces rather than your ' +
@@ -524,18 +669,19 @@
             'Knows who is looking and what role they hold, with no extra work',
             'Not boxed inside a frame, so it behaves like an ordinary web page'],
       cost: ['No grade. A widget writes nothing to the gradebook.',
-             'It takes a permanent share of everyone\'s homepage. If several people each add a ' +
+             'It takes a permanent share of everyone’s homepage. If several people each add a ' +
              'few, the homepage becomes noise and every widget loses, including yours.',
              'Placing it usually means creating your own homepage and making it active, which ' +
              'changes the homepage for everyone in the course.',
              'It shares the page with D2L and every other widget, so its styling and code have to ' +
-             'be written carefully. The kit\'s checker enforces that for you.'],
+             'be written carefully. The kit’s checker enforces that for you.'],
       next: 'Ask honestly whether it earns a permanent place on the homepage. If it only matters ' +
             'for two weeks, it probably wants to be a page instead.'
     },
 
     scorm: {
       cls: '', kicker: 'Your path', title: 'A SCORM package',
+      drivers: ['grading', 'sitting'],
       lead: 'A self-contained bundle you upload to the course. It is the only option that can put ' +
             'a score in the gradebook by itself and remember a student across devices.',
       get: ['Writes a score straight to the gradebook',
@@ -556,6 +702,7 @@
 
     topic: {
       cls: '', kicker: 'Your path', title: 'An HTML page uploaded into the course',
+      drivers: ['identity', 'kind'],
       lead: 'A file that lives in your course and displays as a topic, in among the rest of your ' +
             'material. Students go to it. Because it runs inside D2L, it can tell who is looking ' +
             'at it and what their role is.',
@@ -565,10 +712,10 @@
             'Has room to be as large as it needs to be'],
       cost: ['No automatic grade. You enter it, or pair this with something else.',
              'Role differences here are cosmetic. The instructor content still reaches the ' +
-             'student\'s browser, so never put anything sensitive behind them.',
+             'student’s browser, so never put anything sensitive behind them.',
              'Anything it remembers is stored in that one browser. A student on a different ' +
              'computer starts fresh, and two students sharing a lab machine share it.',
-             'Once it is live, never rename it and never open it in D2L\'s HTML editor. Both ' +
+             'Once it is live, never rename it and never open it in D2L’s HTML editor. Both ' +
              'silently break it.'],
       next: 'Decide the file name before it goes up, because renaming later is what breaks it. ' +
             'Name the file exactly what you want students to see.'
@@ -576,6 +723,7 @@
 
     external: {
       cls: '', kicker: 'Your path', title: 'A page you host yourself, linked from the course',
+      drivers: ['revisedOften', 'needsDeps'],
       lead: 'Built and hosted wherever you like, with D2L simply linking to it. By far the easiest ' +
             'to build and to change.',
       get: ['Change it any time without touching D2L',
@@ -590,107 +738,210 @@
             'anything that has to know who is using it.'
     },
 
-    contradiction: {
-      cls: 'is-conflict', kicker: 'Those two answers disagree', title: 'It cannot be both',
-      lead: 'You said it should simply be there without anyone going to look, and also that there ' +
-            'is a point where a student is finished with it. Those pull in opposite directions. ' +
-            'Something that can be finished needs a beginning, an end, and somewhere to record ' +
-            'that it happened. A homepage panel has none of those and would sit there afterwards ' +
-            'looking permanently undone.',
-      get: ['If the finishing matters: a page, or a graded activity',
-            'If being noticed matters more: drop the completion, and use a widget',
-            'If both genuinely matter: two pieces, a widget that points at an activity'],
-      cost: ['Only you can say which of the two is the actual requirement'],
-      next: 'The useful question is what happens the day after a student finishes. If the thing ' +
-            'should disappear from their attention, it was a destination all along.'
+    /* ---- collisions, each of which resolves rather than stopping ---- */
+
+    tradeWidgetGrade: {
+      cls: 'is-trade', kicker: 'These two cannot be one thing', title: 'A homepage panel cannot keep a record',
+      drivers: ['kind', 'placement', 'grading', 'sitting'],
+      leadFor: function (a) {
+        var want = a.grading === 'auto'
+          ? 'a score that posts itself to your gradebook'
+          : 'progress that follows a student from one computer to another';
+        return 'You have described something that is simply present on the course homepage, and ' +
+               'also ' + want + '. A homepage panel can do the first and cannot do the second: it ' +
+               'writes nothing to the gradebook, and it remembers nothing beyond the browser it ' +
+               'happens to be open in. Which of the two is the actual requirement?';
+      },
+      resolveKey: 'widgetGrade',
+      choices: [
+        ['grade', 'The record matters more',
+          'Drop the homepage presence. It becomes an activity students go to, which can keep ' +
+          'a proper record.'],
+        ['presence', 'Being noticed matters more',
+          'Drop the record. It becomes a panel everyone sees, with nothing to complete.'],
+        ['both', 'Both genuinely matter',
+          'Show me the two-piece build: an activity that does the work, and a panel that points ' +
+          'at it.']
+      ]
     },
 
-    conflictWidgetGrade: {
-      cls: 'is-conflict', kicker: 'These cannot be one thing', title: 'You need two pieces, not one',
-      lead: 'You have asked for something that is simply present on the homepage AND something ' +
-            'that puts a score in the gradebook. A widget writes nothing to the gradebook, and a ' +
-            'graded activity does not live on the homepage.',
-      get: ['A SCORM package for the graded part',
-            'A widget that points at it, so students actually notice it exists',
-            'This pairing is common and works well'],
-      cost: ['Two things to build and keep in step',
-             'The widget cannot show the score unless it fetches it separately'],
-      next: 'This is usually the right shape rather than a compromise. The activity does the work; ' +
-            'the widget solves the problem that nobody knew the activity was there.'
+    tradeGradeRole: {
+      cls: 'is-trade', kicker: 'These two cannot be one thing', title: 'A graded package cannot know who is using it',
+      drivers: ['grading', 'sitting', 'identity'],
+      leadFor: function (a) {
+        var g = a.grading === 'auto'
+          ? 'a score that posts itself to your gradebook'
+          : 'progress that survives a change of computer';
+        var r = a.identity === 'person'
+          ? 'it to know which student is using it'
+          : 'it to show instructors and TAs more than it shows students';
+        return 'You have asked for ' + g + ', and for ' + r + '. Only a SCORM package can do the ' +
+               'first. A SCORM package is served from a different web address than D2L itself, ' +
+               'which seals it off from everything D2L knows — including names, grades and ' +
+               'roles. We tested this directly. Which of the two is the actual requirement?';
+      },
+      resolveKey: 'gradeRole',
+      choices: [
+        ['grade', 'The record matters more',
+          'Drop knowing who it is. You get the gradebook entry and the saved progress.'],
+        ['person', 'Knowing the person matters more',
+          'Drop the automatic record. You get a page that greets them by name and reads their ' +
+          'course data; you enter marks yourself.'],
+        ['both', 'Both genuinely matter',
+          'Show me the two-piece build: a graded package, and a page beside it that knows who ' +
+          'they are.']
+      ]
     },
 
-    conflict: {
-      cls: 'is-conflict', kicker: 'These cannot be one thing', title: 'You need two pieces, not one',
-      lead: 'You have asked for a score that reaches the gradebook AND behaviour that depends on ' +
-            'who is looking. On our tenant those cannot be the same object. A SCORM package is ' +
-            'served from a different web address than D2L itself, which seals it off from ' +
-            'everything D2L knows, including roles. We tested this directly.',
-      get: ['A SCORM package for the graded part',
-            'A separate page or widget for the role-aware part',
-            'They can look identical to the student'],
+    /* ---- the two-piece plans, reached by choosing "both" ---- */
+
+    pairWidgetScorm: {
+      cls: '', kicker: 'Your path', title: 'Two pieces: an activity, and a panel pointing at it',
+      drivers: ['kind', 'placement', 'grading', 'sitting'],
+      lead: 'This pairing is common and works well. It is usually the right shape rather than a ' +
+            'compromise: the activity does the work, and the panel solves the separate problem ' +
+            'that nobody knew the activity was there.',
+      plan: [
+        ['Build the activity as a SCORM package',
+          'It posts the score and remembers where each student got to. Build it against the ' +
+          'emulator first — you cannot test it yourself in D2L.'],
+        ['Add a homepage widget that points at it',
+          'A short panel with a link and a sentence about why it matters this week. This is the ' +
+          'part that reaches students who were not looking.']
+      ],
+      get: ['The grade and the saved progress, from the package',
+            'The visibility, from the panel',
+            'Each piece stays simple, because neither is doing two jobs'],
       cost: ['Two things to build and keep in step',
-             'They cannot pass information to each other directly'],
-      next: 'Worth asking whether both halves are really necessary. Often the role-aware part is ' +
-            'a convenience for you rather than a requirement, and dropping it makes this simple.'
+             'The widget cannot show the score unless it fetches it separately',
+             'The widget still costs a permanent share of everyone’s homepage'],
+      next: 'Build the package first and get it working against the emulator. The widget is a ' +
+            'short piece of work once the activity exists, and is easy to change later.'
+    },
+
+    pairScormTopic: {
+      cls: '', kicker: 'Your path', title: 'Two pieces: a graded package, and a page beside it',
+      drivers: ['grading', 'sitting', 'identity'],
+      lead: 'The graded half and the personalised half cannot be the same object, but they can sit ' +
+            'next to each other in the content sequence and look identical to the student.',
+      plan: [
+        ['Build the graded half as a SCORM package',
+          'Everything that has to produce a score or survive a change of computer goes here. It ' +
+          'will not know who the student is, so do not ask it to.'],
+        ['Build the personalised half as an HTML page in the course',
+          'The greeting, the student’s own data, anything a TA sees that a student does not. ' +
+          'Place it immediately before or after the package.']
+      ],
+      get: ['The gradebook entry and cross-device progress, from the package',
+            'Names, roles and live course data, from the page',
+            'To a student they read as one activity in two steps'],
+      cost: ['Two things to build and keep in step',
+             'They cannot pass information to each other directly',
+             'Role differences on the page are cosmetic — nothing sensitive behind them'],
+      next: 'Worth asking whether both halves are really necessary. Often the personalised part ' +
+            'is a convenience for you rather than a requirement, and dropping it makes this ' +
+            'a single simple build.'
     }
   };
 
   /* -------------------------------------------------------- routing */
 
-  function decide(a, ov) {
-    ov = ov || {};
-    var yes = function (k) { return a[k] === true; };
-    var answered = function (k) { return typeof a[k] === 'boolean'; };
-
-    // Advice, not gates. Overridable, and the override is carried forward.
-    if (yes('quiz') && !ov.native) return OUT.native;
-    if (yes('highStakes') && !ov.highstakes) return OUT.highstakes;
-
-    var ambient    = yes('ambient');
-    var finished   = yes('finished');
-    var needsGrade = yes('autoGrade') || yes('crossDevice');
-    var mustHide   = yes('mustHide');
-    var needsRole  = yes('roleAware') || yes('learnerData');
-
-    // Ambient and finishable are contradictory. Say so rather than guessing.
-    if (ambient && finished) return OUT.contradiction;
-
-    // Two separate reasons to want a widget: reaching people who would not
-    // look, and hiding things from students entirely.
-    var wantsWidget = ambient || mustHide;
-
-    if (wantsWidget && needsGrade) return OUT.conflictWidgetGrade;
-    if (wantsWidget) return OUT.widget;
-
-    if (needsGrade && needsRole) return OUT.conflict;
-    if (needsGrade) return OUT.scorm;
-    if (needsRole) return OUT.topic;
-
-    var deciders = ['quiz', 'highStakes', 'ambient', 'finished',
-                    'autoGrade', 'crossDevice', 'roleAware', 'mustHide', 'learnerData'];
-    if (!deciders.every(answered)) return OUT.idle;
-
-    if (yes('revisedOften') || yes('needsDeps')) return OUT.external;
-    if (answered('revisedOften') && answered('needsDeps')) return OUT.topic;
-    return OUT.idle;
+  /* Resolutions are folded into the answers here rather than being special-cased
+     in decide(), so a resolved collision routes exactly as if the person had
+     given the narrower answer in the first place. */
+  function derive(a, res) {
+    res = res || {};
+    var e = {
+      ambient:     a.kind === 'standing' || a.placement === 'homepage',
+      needsGrade:  a.grading === 'auto',
+      needsResume: a.sitting === 'resume',
+      needsRole:   a.identity === 'role' || a.identity === 'person',
+      mustHide:    a.hidden === 'yes'
+    };
+    if (res.widgetGrade === 'grade')    { e.ambient = false; }
+    if (res.widgetGrade === 'presence') { e.needsGrade = false; e.needsResume = false; }
+    if (res.gradeRole === 'grade')      { e.needsRole = false; }
+    if (res.gradeRole === 'person')     { e.needsGrade = false; e.needsResume = false; }
+    return e;
   }
 
-  function caveatsFor(a, ov) {
+  function decide(a, ov, res) {
+    ov = ov || {};
+    res = res || {};
+    if (a.kind === undefined) return OUT.idle;
+
+    // Advice, not gates. Overridable, and the override is carried forward.
+    if (a.quiz === 'yes' && !ov.native) return OUT.native;
+    if (a.highStakes === 'yes' && !ov.highstakes) return OUT.highstakes;
+
+    if (a.identity === undefined) return OUT.idle;
+    if (a.kind === 'activity' &&
+        (a.placement === undefined || a.grading === undefined || a.sitting === undefined)) {
+      return OUT.idle;
+    }
+
+    var e = derive(a, res);
+
+    /* Server-enforced hiding does not pick an avenue. It adds a second, small
+       piece beside whatever the answer turns out to be, which caveatsFor()
+       spells out — so it is deliberately absent from the routing below. */
+
+    // Homepage presence against anything that has to keep a record.
+    if (e.ambient && (e.needsGrade || e.needsResume)) {
+      return res.widgetGrade === 'both' ? OUT.pairWidgetScorm : OUT.tradeWidgetGrade;
+    }
+    if (e.ambient) return OUT.widget;
+
+    // A SCORM package is served from another origin, so it is sealed off from
+    // everything D2L knows. Measured on our tenant, not assumed.
+    if ((e.needsGrade || e.needsResume) && e.needsRole) {
+      return res.gradeRole === 'both' ? OUT.pairScormTopic : OUT.tradeGradeRole;
+    }
+    if (e.needsGrade || e.needsResume) return OUT.scorm;
+    if (e.needsRole) return OUT.topic;
+
+    if (a.revisedOften === undefined || a.needsDeps === undefined) return OUT.idle;
+    if (a.revisedOften === 'yes' || a.needsDeps === 'yes') return OUT.external;
+    return OUT.topic;
+  }
+
+  /* The last two questions only separate a self-hosted page from an uploaded
+     one. Nothing else reaches that fork, so nobody else is asked them. */
+  function tieBreak(a) {
+    if (a.kind === undefined || a.identity === undefined || a.hidden === undefined) return false;
+    if (a.kind === 'activity' &&
+        (a.placement === undefined || a.grading === undefined || a.sitting === undefined)) return false;
+    if (a.quiz === 'yes' && !overrides.native) return false;
+    if (a.highStakes === 'yes' && !overrides.highstakes) return false;
+    var e = derive(a, resolutions);
+    return !e.ambient && !e.needsGrade && !e.needsResume && !e.needsRole;
+  }
+
+  function caveatsFor(a, ov, res) {
+    ov = ov || {};
+    res = res || {};
     var out = [];
-    if (a.quiz === true && ov.native) {
+    var e = derive(a, res);
+    if (a.quiz === 'yes' && ov.native) {
       out.push('You are building custom for something D2L has a tool for. Worth a sentence in your ' +
                'notes about why, for whoever inherits this course.');
     }
-    if (a.highStakes === true && ov.highstakes) {
+    if (a.highStakes === 'yes' && ov.highstakes) {
       out.push('This counts toward a grade and the answer key will be readable by a determined ' +
                'student. Consider whether the task can be structured so that reading the key still ' +
                'does not get them the marks.');
     }
+    // Server-enforced hiding is the one thing only a widget can do, so when the
+    // answer is anything else the private half has to be built separately.
+    if (a.hidden === 'yes' && !e.ambient) {
+      out.push('The private material cannot live inside this. Whatever reaches the browser can be ' +
+               'read out of it, whoever is looking. Build that half as a small instructor-only ' +
+               'homepage widget, which is the only place D2L will withhold it on the server, and ' +
+               'keep it out of the activity entirely.');
+    }
     // An ambient panel built on live course data is usually a progress or
     // risk display. Name what the number actually measures before it ships.
-    var widgetish = (a.ambient === true || a.mustHide === true) &&
-                    !(a.autoGrade === true || a.crossDevice === true);
-    if (widgetish && a.learnerData === true) {
+    if (e.ambient && a.identity === 'person') {
       out.push('If this shows a student how they are doing, be careful what it measures. Logins ' +
                'and submission times measure compliance, not understanding: a student who reads on ' +
                'paper and submits on time looks disengaged, and one who logs in daily and ' +
@@ -723,20 +974,21 @@
     q.help.egs.forEach(function (eg) {
       var d = el('div', 'eg');
       d.appendChild(el('span', 'who', eg[0]));
-      d.appendChild(el('span', 'what', eg[1]));
+      var w = el('span', 'what');
+      w.innerHTML = eg[1];            // trusted, authored in this file
+      d.appendChild(w);
       panel.appendChild(d);
     });
 
-    panel.appendChild(el('h3', null, 'So which is it'));
-    var yn = el('div', 'yn');
-    var y = el('div', 'yes');
-    y.appendChild(el('span', 'lab', 'Answer Yes if'));
-    y.appendChild(document.createTextNode(q.help.yes));
-    var n = el('div', 'no');
-    n.appendChild(el('span', 'lab', 'Answer No if'));
-    n.appendChild(document.createTextNode(q.help.no));
-    yn.appendChild(y); yn.appendChild(n);
-    panel.appendChild(yn);
+    panel.appendChild(el('h3', null, 'Which one is it'));
+    var ul = el('ul', 'picks');
+    q.opts.forEach(function (opt, i) {
+      var li = el('li');
+      li.appendChild(el('span', 'lab', opt[1]));
+      li.appendChild(document.createTextNode('Choose this if ' + q.help.picks[i] + '.'));
+      ul.appendChild(li);
+    });
+    panel.appendChild(ul);
 
     return panel;
   }
@@ -768,20 +1020,96 @@
 
   /* --------------------------------------------------------- render */
 
+  /* Everything answered so far, plus the next unanswered question. Later
+     questions stay out of the way until they can actually be reached. */
+  function visibleQuestions(a) {
+    var out = [];
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      var q = QUESTIONS[i];
+      if (q.when && !q.when(a)) continue;
+      out.push(q);
+      if (a[q.id] === undefined) break;
+    }
+    return out;
+  }
+
+  /* How many more questions this person will see, assuming the answer to the
+     one in front of them does not open a new branch. Deliberately a floor. */
+  function remaining(a) {
+    var probe = merge(a, {}), seen = 0, guard = 0;
+    while (guard++ < QUESTIONS.length + 2) {
+      var vis = visibleQuestions(probe);
+      var last = vis[vis.length - 1];
+      if (!last || probe[last.id] !== undefined) break;
+      probe[last.id] = last.opts[last.opts.length - 1][0];
+      seen++;
+    }
+    return seen;
+  }
+
+  /* Which trade each resolution settles. A resolution is a reply to a question
+     the page asked; change an answer so it is no longer asked, and the reply
+     has to go, or a stale click keeps steering from off-screen. */
+  var RESOLVES = { widgetGrade: 'tradeWidgetGrade', gradeRole: 'tradeGradeRole' };
+
+  function pruneResolutions() {
+    // In routing order: settling the first collision is what exposes the second.
+    ['widgetGrade', 'gradeRole'].forEach(function (k) {
+      if (resolutions[k] === undefined) return;
+      var without = merge(resolutions, {});
+      delete without[k];
+      if (decide(answers, overrides, without) !== OUT[RESOLVES[k]]) delete resolutions[k];
+    });
+  }
+
+  function setAnswer(id, val) {
+    answers[id] = val;
+
+    // Dropping an answer that gated a question must drop what it gated, or a
+    // stale reply to a question nobody can see any more keeps steering.
+    var live = {};
+    visibleQuestions(answers).forEach(function (q) { live[q.id] = true; });
+    QUESTIONS.forEach(function (q) {
+      if (!live[q.id] && q.id !== id) delete answers[q.id];
+    });
+
+    if (answers.quiz !== 'yes') delete overrides.native;
+    if (answers.highStakes !== 'yes') delete overrides.highstakes;
+    pruneResolutions();
+
+    lsSet('answers', answers);
+    lsSet('overrides', overrides);
+    lsSet('resolutions', resolutions);
+    renderQuestions();
+    renderResult();
+  }
+
   function renderQuestions() {
     var host = document.getElementById('chQuestions');
     host.textContent = '';
-    QUESTIONS.forEach(function (q, i) {
-      if (q.group) host.appendChild(el('div', 'grouphead', q.group));
 
-      var row = el('div', 'q');
+    var vis = visibleQuestions(answers);
+    var groupsDone = {};
 
+    vis.forEach(function (q, i) {
+      if (q.group && !groupsDone[q.group]) {
+        groupsDone[q.group] = true;
+        host.appendChild(el('div', 'grouphead', q.group));
+      }
+
+      var isLive = (answers[q.id] === undefined);
+      var row = el('div', 'q' + (isLive ? ' is-live' : ''));
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-labelledby', 'chLbl-' + q.id);
+
+      var head = el('div', 'qhead');
       var t = el('div', 't');
+      t.id = 'chLbl-' + q.id;
       var inner = el('span');
       inner.appendChild(el('span', 'n', (i + 1) + '.'));
       inner.appendChild(document.createTextNode(' ' + q.t));
       t.appendChild(inner);
-      row.appendChild(t);
+      head.appendChild(t);
 
       var panel = buildPanel(q);
       panel.id = 'chPanel-' + q.id;
@@ -793,38 +1121,41 @@
       help.setAttribute('aria-controls', panel.id);
       help.setAttribute('aria-label', 'What does question ' + (i + 1) + ' mean?');
       help.addEventListener('click', function () { togglePanel(q.id); });
-      row.appendChild(help);
+      head.appendChild(help);
+      row.appendChild(head);
+      row.appendChild(panel);
 
-      var group = el('div', 'toggle');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', q.t);
-      [['Yes', true], ['No', false]].forEach(function (pair) {
-        var b = el('button', null, pair[0]);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(answers[q.id] === pair[1]));
-        b.addEventListener('click', function () {
-          if (answers[q.id] === pair[1]) { delete answers[q.id]; }
-          else { answers[q.id] = pair[1]; }
-          if (q.id === 'quiz' && answers.quiz !== true) { delete overrides.native; }
-          if (q.id === 'highStakes' && answers.highStakes !== true) { delete overrides.highstakes; }
-          lsSet('answers', answers);
-          lsSet('overrides', overrides);
-          renderQuestions();
-          renderResult();
-        });
-        group.appendChild(b);
+      /* Real radios: the browser gives arrow-key navigation, the grouping and
+         the announcement for free, and there is nothing to get wrong. */
+      var opts = el('div', 'opts');
+      q.opts.forEach(function (opt) {
+        var lab = el('label', 'opt' + (answers[q.id] === opt[0] ? ' is-on' : ''));
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'chq-' + q.id;
+        input.value = opt[0];
+        input.checked = (answers[q.id] === opt[0]);
+        input.addEventListener('change', function () { setAnswer(q.id, opt[0]); });
+        input.addEventListener('focus', function () { lab.classList.add('has-focus'); });
+        input.addEventListener('blur', function () { lab.classList.remove('has-focus'); });
+        lab.appendChild(input);
+        lab.appendChild(el('span', 'ol', opt[1]));
+        opts.appendChild(lab);
       });
-      row.appendChild(group);
+      row.appendChild(opts);
 
       host.appendChild(row);
-      host.appendChild(panel);
     });
 
     applyPanelState();
 
-    var count = QUESTIONS.filter(function (q) { return typeof answers[q.id] === 'boolean'; }).length;
+    var count = 0;
+    QUESTIONS.forEach(function (q) { if (answers[q.id] !== undefined) count++; });
+    var more = remaining(answers);
     document.getElementById('chProgress').textContent =
-      count === 0 ? '' : count + ' of ' + QUESTIONS.length + ' answered';
+      count === 0 ? '' :
+      more === 0 ? count + ' answered' :
+      count + ' answered · about ' + more + ' more';
   }
 
   function list(title, items, cls) {
@@ -836,22 +1167,81 @@
     return wrap;
   }
 
+  function echoBlock(o) {
+    var items = [];
+    var drivers = {};
+    (o.drivers || []).forEach(function (d) { drivers[d] = true; });
+
+    QUESTIONS.forEach(function (q) {
+      var v = answers[q.id];
+      if (v === undefined) return;
+      var phrase = ECHO[q.id] && ECHO[q.id][v];
+      if (!phrase) return;
+      items.push([phrase, !!drivers[q.id]]);
+    });
+    if (!items.length) return null;
+
+    var wrap = el('div', 'echo');
+    wrap.appendChild(el('strong', null, 'Because you said'));
+    var ul = el('ul');
+    items.forEach(function (it) {
+      ul.appendChild(el('li', it[1] ? 'key' : null, it[0]));
+    });
+    wrap.appendChild(ul);
+    return wrap;
+  }
+
   function renderResult() {
-    var o = decide(answers, overrides);
+    var o = decide(answers, overrides, resolutions);
     var box = document.getElementById('chResult');
     box.className = 'result ' + (o.cls || '');
     box.querySelector('.kick').textContent = o.kicker;
     document.getElementById('chTitle').textContent = o.title;
-    document.getElementById('chLead').textContent = o.lead;
+    document.getElementById('chLead').textContent =
+      o.leadFor ? o.leadFor(answers) : o.lead;
 
     var detail = document.getElementById('chDetail');
     detail.textContent = '';
-    if (!o.get) return;
 
-    var cols = el('div', 'cols');
-    cols.appendChild(list('What you get', o.get));
-    cols.appendChild(list('What it costs', o.cost, 'cost'));
-    detail.appendChild(cols);
+    if (o.choices) {
+      var ch = el('div', 'choices');
+      o.choices.forEach(function (c) {
+        var b = el('button');
+        b.type = 'button';
+        b.appendChild(el('span', 'ttl', c[1]));
+        b.appendChild(el('span', 'sub', c[2]));
+        b.addEventListener('click', function () {
+          resolutions[o.resolveKey] = c[0];
+          lsSet('resolutions', resolutions);
+          renderQuestions();
+          renderResult();
+        });
+        ch.appendChild(b);
+      });
+      detail.appendChild(ch);
+      var e1 = echoBlock(o);
+      if (e1) detail.appendChild(e1);
+      return;
+    }
+
+    if (o.plan) {
+      var pl = el('ul', 'plan');
+      o.plan.forEach(function (p) {
+        var li = el('li');
+        li.appendChild(el('span', 'pt', p[0]));
+        li.appendChild(el('span', 'pd', p[1]));
+        pl.appendChild(li);
+      });
+      detail.appendChild(pl);
+    }
+
+    if (o.get) {
+      var cols = el('div', 'cols');
+      cols.appendChild(list('What you get', o.get));
+      cols.appendChild(list('What it costs', o.cost, 'cost'));
+      if (o.plan) cols.style.marginTop = '22px';
+      detail.appendChild(cols);
+    }
 
     if (o.next) {
       var next = el('div', 'next');
@@ -860,33 +1250,60 @@
       detail.appendChild(next);
     }
 
-    caveatsFor(answers, overrides).forEach(function (c) {
+    caveatsFor(answers, overrides, resolutions).forEach(function (c) {
       var cv = el('div', 'caveat');
       cv.appendChild(el('strong', null, 'Carry this forward'));
       cv.appendChild(document.createTextNode(c));
       detail.appendChild(cv);
     });
 
+    var e2 = echoBlock(o);
+    if (e2) detail.appendChild(e2);
+
     if (o.overrideKey) {
       var ov = el('div', 'override');
       ov.appendChild(el('p', null, o.overrideWhy));
-      var b = el('button', null, o.overrideLabel);
-      b.type = 'button';
-      b.addEventListener('click', function () {
+      var b2 = el('button', null, o.overrideLabel);
+      b2.type = 'button';
+      b2.addEventListener('click', function () {
         overrides[o.overrideKey] = true;
         lsSet('overrides', overrides);
+        renderQuestions();
         renderResult();
       });
-      ov.appendChild(b);
+      ov.appendChild(b2);
       detail.appendChild(ov);
+    }
+
+    // Any resolved collision stays reversible, or a hasty click is permanent.
+    var undoKeys = [];
+    if (resolutions.hidden)      undoKeys.push('hidden');
+    if (resolutions.widgetGrade) undoKeys.push('widgetGrade');
+    if (resolutions.gradeRole)   undoKeys.push('gradeRole');
+    if (undoKeys.length) {
+      var u = el('div', 'undo');
+      u.appendChild(document.createTextNode('You resolved a trade-off to get here. '));
+      var ub = el('button', null, 'Undo that choice');
+      ub.type = 'button';
+      ub.addEventListener('click', function () {
+        undoKeys.forEach(function (k) { delete resolutions[k]; });
+        lsSet('resolutions', resolutions);
+        renderQuestions();
+        renderResult();
+      });
+      u.appendChild(ub);
+      detail.appendChild(u);
     }
   }
 
   document.getElementById('chReset').addEventListener('click', function () {
     answers = {};
     overrides = {};
+    resolutions = {};
     lsSet('answers', answers);
     lsSet('overrides', overrides);
+    lsSet('resolutions', resolutions);
+    openId = null;
     renderQuestions();
     renderResult();
   });
