@@ -185,6 +185,13 @@ if (-not $SkipServer) {
     python `"$harness\..\cors_server.py`"
 A plain http.server will not do: the browser fetches these files
 cross-origin and needs the CORS headers this one sends."
+
+    # The check above proves the server is up FROM THIS MACHINE, which is not
+    # the question. The question is whether the browser shares this loopback.
+    # Only the browser can answer it, so leave it a nonce to read back.
+    $script:Nonce = [guid]::NewGuid().ToString()
+    $noncePath = Join-Path $stagePath '_preflight-nonce.txt'
+    Set-Content -LiteralPath $noncePath -Value $script:Nonce -Encoding utf8 -NoNewline
 }
 
 # --- verdict ------------------------------------------------------------
@@ -200,8 +207,35 @@ if ($script:Failures -gt 0) {
 Write-Host "Local preflight PASS" -ForegroundColor Green -NoNewline
 if ($script:Warnings -gt 0) { Write-Host " ($($script:Warnings) advisory)" -ForegroundColor Yellow } else { Write-Host "" }
 Write-Host ""
-Write-Host "Still unchecked, and the one most likely to stop you:" -ForegroundColor White
-Write-Host "  the capability probe. Run it in the browser, twice, before"
-Write-Host "  creating anything. See step 1 of d2l-activity-deployer."
+Write-Host "This PASS does NOT mean you can upload." -ForegroundColor Yellow
+Write-Host "Everything above was checked from this machine. The browser is the"
+Write-Host "one that has to reach the file server, and it may be a different"
+Write-Host "computer entirely. Two browser-side checks decide it, and both have"
+Write-Host "stopped a deployment dead:"
+Write-Host ""
+Write-Host "  1. Is a browser signed in, and is it THIS machine?" -ForegroundColor White
+if (-not $SkipServer -and $script:Nonce) {
+    Write-Host "     Have the browser fetch:"
+    Write-Host "       http://127.0.0.1:8757/_preflight-nonce.txt" -ForegroundColor Cyan
+    Write-Host "     It must come back exactly:"
+    Write-Host "       $($script:Nonce)" -ForegroundColor Cyan
+    Write-Host "     No browser listed at all usually means the Chrome extension"
+    Write-Host "     is installed but NOT SIGNED IN. That is the most common"
+    Write-Host "     cause, and it reports no error anywhere."
+} else {
+    Write-Host "     Skipped with -SkipServer, so there is no nonce to check."
+    Write-Host "     That is fine for the manual fallback, where the browser"
+    Write-Host "     never fetches from this machine. If you intend to upload"
+    Write-Host "     automatically, re-run without -SkipServer."
+}
+Write-Host ""
+Write-Host "  2. If that fetch HANGS, it is a permission, not a bug." -ForegroundColor White
+Write-Host "     Chrome gates local-network requests. Read the state with:"
+Write-Host "       navigator.permissions.query({name:'local-network-access'})" -ForegroundColor Cyan
+Write-Host "     If it says 'prompt', Chrome is waiting on a click no script can"
+Write-Host "     make: the user must click Allow in the bubble under the address"
+Write-Host "     bar. There is nothing in the console to tell you this."
+Write-Host ""
+Write-Host "  Then the capability probe, twice. See d2l-activity-deployer."
 Write-Host ""
 exit 0

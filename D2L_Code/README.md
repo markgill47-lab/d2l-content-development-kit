@@ -35,6 +35,43 @@ node harness/lint/lint.test.js
 The faculty-facing walkthrough is in `builds/cdk/`, and is published at
 https://markgill47-lab.github.io/d2l-content-development-kit/
 
+## Deploying into a course
+
+Two routes. Both run the same lint gate; pick by who is doing the deploying.
+
+**You are deploying, and want it verified.** Use the `d2l-activity-deployer`
+skill, gated by:
+
+```powershell
+pwsh harness/preflight.ps1 -Stage <your-staging-folder>
+```
+
+Only this route can confirm afterwards that the thing actually *initialised* —
+readiness globals through the shadow roots, download links resolving, topic
+order, nothing else in a shared shell disturbed. Rendering is not initialising,
+and a corrupted topic still renders.
+
+Note what preflight does **not** prove. It checks the file server from *this*
+machine, and the browser is the one that has to reach it — the connected Chrome
+may be a different computer, may not be signed in, or may be holding the upload
+behind a local-network permission prompt that hangs with nothing in the console.
+The script prints those checks; do not skip them because it said PASS.
+
+**Someone else is deploying, and should meet none of that.** Build them a
+package they import themselves:
+
+```powershell
+pwsh build-course-package.ps1
+```
+
+One zip, imported via Course Admin -> Import / Export / Copy Components. No file
+server, no browser automation, no permissions to grant. Titles come from the
+manifest rather than the file name, so no rename is ever needed — which matters,
+because renaming a live topic silently corrupts the page.
+
+The trade is verification: an import cannot check itself. Prove a new package
+once in a scratch shell before handing it to anyone.
+
 ## Credit
 
 Built by Mark Gill, St. Cloud State University.

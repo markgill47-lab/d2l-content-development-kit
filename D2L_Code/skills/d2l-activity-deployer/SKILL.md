@@ -9,9 +9,13 @@ description: >-
   effect. Covers both browser-driven automation and the manual clicks, including
   several traps that make a failed upload look like a successful one. Opens with
   a preflight gate that proves the session can actually finish an upload before
-  anything is created in the course, because the capability it depends on can be
-  refused silently. Supersedes the earlier version of this skill, which predates
-  SCORM support.
+  anything is created in the course, because the capabilities it depends on can
+  all fail silently: the Chrome extension may be installed but not signed in,
+  the connected browser may be a different computer than the one running these
+  commands, Chrome may be holding the upload behind a local-network permission
+  prompt, and page JavaScript may simply be refused. Use it too when an upload
+  hangs, is refused, or when localhost is unreachable from the browser.
+  Supersedes the earlier version of this skill, which predates SCORM support.
 ---
 
 # D2L Activity Deployer
@@ -48,7 +52,63 @@ Run the checks in order and **stop at the first failure**. Each one below carrie
 the exact words to say, because the person waiting on you is usually faculty who
 did not ask for any of this detail.
 
-### 1. The capability probe — the one that gets missed
+### 1. Are you driving the right browser? — thirty seconds, and it was the whole problem
+
+Everything below drives a Chrome the extension is connected to. That is **not
+necessarily the Chrome in front of the person you are helping**, and when it is
+not, every later failure lies to you.
+
+**List the connected browsers first.** If none come back, the extension is
+installed but **not signed in**. That is the single likeliest reason you are
+stuck, it produces no error anywhere, and it costs one sentence to fix:
+
+> Open the Claude extension in Chrome and sign in — I can't see your browser
+> until you do.
+
+If one comes back, that is still only a claim. The `isLocal` flag is a guess and
+has been **wrong**. Prove it with a nonce, because the whole upload route needs
+the browser and this shell to share one `127.0.0.1`:
+
+```powershell
+[guid]::NewGuid().ToString() | Set-Content <stage>\_preflight-nonce.txt -NoNewline
+```
+
+```js
+(await (await fetch('http://127.0.0.1:8757/_preflight-nonce.txt')).text()).trim()
+```
+
+Match, and you are on the same machine. Otherwise stop, and read which of the
+two failures you have — they look nothing alike and mean different things:
+
+- **Instant refusal** (`ERR_CONNECTION_REFUSED`, immediate `Failed to fetch`) —
+  the browser is a *different computer*. Confirm it by reading the file server's
+  **access log**, which records the browser's real source IP. That log names the
+  machine in one look and is the fastest diagnosis available; reach for it
+  before theorising about CORS, proxies, sandboxes or mixed content, all of
+  which have been wrongly blamed for this. The fix is to connect to the Chrome
+  on *this* machine — not to move the files. Serving on the LAN address does
+  not rescue it: Chrome will load `http://<lan-ip>:8757/` as a page, but an
+  HTTPS page cannot `fetch` it. Loopback is exempt from mixed-content blocking,
+  which is precisely why the design depends on it.
+
+- **A hang, with nothing in the console** — Chrome's Local Network Access gate.
+  Read it directly rather than guessing:
+
+  ```js
+  (await navigator.permissions.query({ name: 'local-network-access' })).state
+  ```
+
+  `prompt` means Chrome is waiting on a click no automation can make:
+
+  > Look just under the address bar — Chrome is asking whether this site may
+  > reach devices on your local network. Click Allow.
+
+  `granted` while still failing means the machine is wrong, not the permission.
+
+Do not fall back to the manual route on a hang. A hang is almost always this
+permission, and it is one click.
+
+### 2. The capability probe — the one that gets missed
 
 Every automated upload path in this file depends on running JavaScript in the
 page, because **no file input here is reachable any other way**: Manage Files
@@ -110,7 +170,7 @@ guarantee, and the only thing that proves the route is open is the probe passing
 twice. If it still fails, take the manual fallback below and do not keep
 retrying; retrying in new shapes is how you end up half-deployed anyway.
 
-### 2. The local half
+### 3. The local half
 
 ```powershell
 pwsh harness/preflight.ps1 -Stage <your-staging-folder>
@@ -118,10 +178,16 @@ pwsh harness/preflight.ps1 -Stage <your-staging-folder>
 
 That script checks node, python, the CORS server on 8757, that the staging
 folder holds what you think it holds, and that `lint.js` passes on it. It prints
-a plain-language fix for each failure. It cannot check the capability probe —
-that only exists inside the browser session, which is why the probe is step 1.
+a plain-language fix for each failure, and writes the nonce that step 1 reads
+back from the browser.
 
-### 3. The tenant half
+**It cannot pass judgement on steps 1 and 2** — those exist only inside the
+browser session, which is why they come first. Note especially that this script
+reaches the file server *from this machine*, so it goes green whether or not the
+browser can reach it. It has done exactly that while deployment was impossible.
+Green here is not permission to upload; the nonce is.
+
+### 4. The tenant half
 
 Read before you write, and confirm all three:
 
@@ -355,6 +421,35 @@ Other automation notes:
   above.
 - **Coordinates go stale** across navigations and re-renders. Re-screenshot
   between steps rather than batching a long click sequence from one snapshot.
+
+---
+
+## The import package, for when the recipient should meet none of this
+
+`build-course-package.ps1` produces one zip that a faculty member imports
+themselves:
+
+```
+Course Admin -> Import / Export / Copy Components -> Import Components
+```
+
+No file server, no browser automation, no signed-in extension, no local-network
+permission, no pickers. It runs the same lint gate, derives each page's
+downloads by scanning the pages rather than by a hardcoded list, and asserts
+that every file the manifest declares is actually in the zip.
+
+This is an **alternative**, not a replacement. Prefer the automated route above
+when you are the one deploying: it verifies what it did — readiness globals,
+download links resolving, topic order, nothing else disturbed — and an import
+cannot. Reach for the package when the person doing the deployment is not you.
+
+Two differences worth knowing:
+
+- **Titles come from the manifest, not the file name.** So no rename is ever
+  needed, which sidesteps the rename corruption at the top of this file.
+- **You cannot verify an import the way you verify an upload.** There is no
+  readiness check afterwards. Prove a new package once by importing it into a
+  scratch shell before it goes to anyone.
 
 ---
 

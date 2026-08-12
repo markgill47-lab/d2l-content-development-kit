@@ -7,3 +7,11 @@ node_modules/
 # everything committed here redacts those to <ou> / <tenant>. Keep the real ones
 # in a *.local.md file, which stays on disk and out of the push.
 *.local.md
+
+# Build output. Regenerate with build-course-package.ps1 / build-scorm.ps1
+# rather than committing it. The root *.zip artifacts are deliberately NOT
+# ignored: the published site links to those directly.
+dist/
+
+# Machine-local editor/agent settings.
+.claude/settings.local.json
