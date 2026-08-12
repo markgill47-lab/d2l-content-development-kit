@@ -474,6 +474,23 @@ screenshot afterwards showed the folder listing with the link highlighted and no
 dialog. So neither ref nor coordinate is trustworthy on its own; only the
 assertion is.
 
+**A DOM `.click()` is the one that has worked every time.** Measured
+2026-08-12 on the Manage Files **Upload** link, during a replace: a coordinate
+click only focused it, a second coordinate click did nothing, and pressing
+`Enter` while it held focus did nothing either. Calling `.click()` on the
+anchor itself opened the dialog immediately. The link carries an `onclick`
+handler, and a synthetic DOM activation fires it where a pointer event at the
+right coordinates did not.
+
+So the order worth trying is: **DOM `.click()` first**, coordinates second, ref
+last — the reverse of what seems natural. It costs nothing to try the cheap one
+first, and the same assertion tells you whether it worked.
+
+```js
+Array.from(document.querySelectorAll('a, button, [role=button]'))
+  .find(e => /^upload$/i.test((e.innerText || '').trim()))?.click();
+```
+
 **Assert the state change, never the click's return value.** After clicking
 anything that is supposed to open a dialog, confirm it actually opened before
 continuing:
