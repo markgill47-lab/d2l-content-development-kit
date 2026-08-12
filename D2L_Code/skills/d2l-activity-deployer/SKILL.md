@@ -52,20 +52,43 @@ Run the checks in order and **stop at the first failure**. Each one below carrie
 the exact words to say, because the person waiting on you is usually faculty who
 did not ask for any of this detail.
 
-### 1. Are you driving the right browser? — thirty seconds, and it was the whole problem
+### 1. Get the browser connected — the part the user has to do themselves
 
 Everything below drives a Chrome the extension is connected to. That is **not
 necessarily the Chrome in front of the person you are helping**, and when it is
 not, every later failure lies to you.
 
+There are exactly two things the user must do by hand, both one-time, both
+taking seconds once they know where to look. Neither can be done from
+automation. **Walk them through these before anything else** — they are the
+difference between a ten-second setup and an afternoon of misdiagnosis.
+
+#### 1a. Sign in to the Chrome extension
+
 **List the connected browsers first.** If none come back, the extension is
 installed but **not signed in**. That is the single likeliest reason you are
-stuck, it produces no error anywhere, and it costs one sentence to fix:
+stuck, and it produces no error anywhere — nothing in the console, no failed
+call, just an empty list. Say this:
 
-> Open the Claude extension in Chrome and sign in — I can't see your browser
-> until you do.
+> I can't see your browser yet. In Chrome on the same computer you're running
+> this from:
+>
+> 1. Click the **Claude** icon in the toolbar, top right. If you don't see it,
+>    click the **puzzle-piece** icon and pick Claude from the list.
+> 2. Sign in with the same account you're using here.
+>
+> If Claude isn't in that list at all, open a new tab, go to
+> `chrome://extensions`, and check that Claude is installed and its toggle is
+> **on**.
 
-If one comes back, that is still only a claim. The `isLocal` flag is a guess and
+Then list again. **If more than one browser comes back, do not guess** — ask
+which one, and have them name it while connecting so this never repeats. One of
+them is very likely a Chrome on a different computer, and picking it silently
+reproduces the failure below.
+
+#### 1b. Prove it is the same machine
+
+One returned browser is still only a claim. The `isLocal` flag is a guess and
 has been **wrong**. Prove it with a nonce, because the whole upload route needs
 the browser and this shell to share one `127.0.0.1`:
 
@@ -92,21 +115,49 @@ two failures you have — they look nothing alike and mean different things:
   which is precisely why the design depends on it.
 
 - **A hang, with nothing in the console** — Chrome's Local Network Access gate.
-  Read it directly rather than guessing:
+  This is 1c below, and it is one click. Do not fall back to the manual route
+  on a hang.
 
-  ```js
-  (await navigator.permissions.query({ name: 'local-network-access' })).state
-  ```
+#### 1c. Click Allow on the permission dialog
 
-  `prompt` means Chrome is waiting on a click no automation can make:
+Chrome gates requests from a website to anything on the user's own machine. The
+fetch above **hangs** until they answer — no error, no timeout, nothing in the
+console. A promise that never settles. Read the state rather than guessing:
 
-  > Look just under the address bar — Chrome is asking whether this site may
-  > reach devices on your local network. Click Allow.
+```js
+(await navigator.permissions.query({ name: 'local-network-access' })).state
+```
 
-  `granted` while still failing means the machine is wrong, not the permission.
+- `prompt` — Chrome is waiting on a click no automation can make. Go to the
+  script below.
+- `granted` — already answered; a failure now means the *machine* is wrong
+  (1b), not the permission.
+- `denied` — they clicked Block at some point. They must clear it in site
+  settings; nothing else will work.
 
-Do not fall back to the manual route on a hang. A hang is almost always this
-permission, and it is one click.
+**The dialog does not say "local network" anywhere.** Telling someone to look
+for those words sends them hunting for something that is not on screen. This is
+what actually appears, anchored under the address bar:
+
+![The Chrome permission dialog: "<site> wants to — Access other apps and services on this device", with Allow and Block buttons](assets/local-network-prompt.png)
+
+Say this:
+
+> Chrome is asking your permission, just under the address bar. It says
+> **"Access other apps and services on this device"** — click **Allow**.
+>
+> That lets the D2L page read the build files from the small server running on
+> your own machine, which is how the upload works. It's specific to this one
+> site, and you can undo it any time in Chrome's site settings.
+
+If they have already dismissed it, the request is no longer pending and nothing
+will reappear on its own. Have them click the icon at the **left edge of the
+address bar** (sliders or lock) -> **Site settings**, set the entry to
+**Allow**, then reload and re-run the nonce check.
+
+Wording drifts between Chrome versions — the screenshot is Chrome 151. The
+`Allow` / `Block` pair and the position under the address bar have been stable;
+match on those rather than on the exact sentence.
 
 ### 2. The capability probe — the one that gets missed
 
