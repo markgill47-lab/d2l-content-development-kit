@@ -40,12 +40,15 @@ $prefix  = (Split-Path -Leaf $root)                             # "D2L_Code"
 #   probes/      the tenant evidence base - the institution's to disclose
 #   dist/        build output, regenerate it
 #   *.local.md   working notes naming a real tenant, course or ou
+#   Pilot_Response.md  an internal evaluation of a pilot report, not kit
+#                      material. Stays in the repo; does not ship.
 $excluded = @(
     '^probes[\\/]',
     '^dist[\\/]',
     '[\\/]dist[\\/]',
     '^node_modules[\\/]', '[\\/]node_modules[\\/]',
-    '\.local\.md$'
+    '\.local\.md$',
+    '^docs[\\/]Pilot_Response\.md$'
 )
 
 # Text is compared and packaged with LF endings, always.
