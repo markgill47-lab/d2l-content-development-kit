@@ -5,10 +5,11 @@
 'use strict';
 
 const path = require('path');
+const fs = require('fs');
 const { lint } = require('./lint');
 const profile = require('../tenant-profile.json');
 
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, skip = 0;
 function check(name, cond, extra) {
   if (cond) { pass++; console.log('  ok   ' + name); }
   else { fail++; console.log('  FAIL ' + name + (extra ? '  <- ' + extra : '')); }
@@ -61,12 +62,25 @@ check('no findings at all', gt.findings.length === 0,
       JSON.stringify(gt.findings.map(f => f.rule + '@' + f.file + ':' + f.line)));
 check('passes the gate', errs(gt) === 0);
 
+/* `probes/` is the tenant evidence base, and it is deliberately NOT in the
+   public build — see the README. So these three assertions can only run on a
+   working copy that has it. Skipping is correct here; failing is not.
+
+   They used to fail instead, which meant the suite shipped permanently red
+   while DEVELOPING.md told people to run it. A red suite nobody can turn green
+   teaches everyone to ignore it, which is worse than not shipping it at all. */
 console.log('\n== the real probe build passes the gate ==');
-const probe = lint(path.join(__dirname, '..', '..', 'probes', 'scorm12-probe'), 'scorm', profile);
-check('zero errors', errs(probe) === 0,
-      JSON.stringify(probe.findings.filter(f => f.severity === 'error').map(f => f.rule)));
-check('v3 fix held: no terminate-on-load', !rulesIn(probe).has('scorm/no-terminate-on-load'));
-check('v2 fix held: root height under limit', !rulesIn(probe).has('scorm/root-height'));
+const probeDir = path.join(__dirname, '..', '..', 'probes', 'scorm12-probe');
+if (!fs.existsSync(probeDir)) {
+  skip = 3;
+  console.log('  skip 3 checks: probes/ is not part of the public build.');
+} else {
+  const probe = lint(probeDir, 'scorm', profile);
+  check('zero errors', errs(probe) === 0,
+        JSON.stringify(probe.findings.filter(f => f.severity === 'error').map(f => f.rule)));
+  check('v3 fix held: no terminate-on-load', !rulesIn(probe).has('scorm/no-terminate-on-load'));
+  check('v2 fix held: root height under limit', !rulesIn(probe).has('scorm/root-height'));
+}
 
 console.log('\n== avenue filtering ==');
 const asTopic = lint(fx('bad-scorm'), 'topic', profile);
@@ -98,5 +112,6 @@ check('comment text is blanked', !/length|cap/.test(stripped));
 check('line count preserved', stripped.split('\n').length === 2);
 check('code survives', /var a=1;/.test(stripped) && /var b=2;/.test(stripped));
 
-console.log('\n' + (fail === 0 ? 'ALL PASS' : fail + ' FAILED') + '  (' + pass + ' passed)\n');
+console.log('\n' + (fail === 0 ? 'ALL PASS' : fail + ' FAILED') + '  (' + pass + ' passed'
+            + (skip ? ', ' + skip + ' skipped' : '') + ')\n');
 process.exit(fail === 0 ? 0 : 1);
