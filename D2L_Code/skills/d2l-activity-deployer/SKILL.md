@@ -403,11 +403,12 @@ Reload the listing and assert all three:
 
 1. **No duplicates**, against `/\(\d+\)\./`. A silent `name(1).html` is one of
    the two failures this dialog produces.
-2. **The size changed.** This is what catches the other failure — a replace
-   declined entirely leaves the *old* file in place, with no duplicate anywhere
-   to give it away, so a duplicate check alone passes while nothing has been
-   replaced. Assert that it *changed*, **not** that it equals your local file's
-   size: it will not. See "D2L rewrites your HTML on upload" below.
+2. **The size now matches your local file.** Manage Files reports the stored
+   size, and the stored file is untouched by D2L, so this can be an equality
+   check rather than a vague "it changed". That matters, because it catches the
+   other failure this dialog produces: a replace declined outright leaves the
+   *old* file in place with no duplicate anywhere to give it away, so a
+   duplicate check alone passes while nothing has been replaced.
 3. **The timestamp changed.** Sizes can coincide, especially on a small edit.
 
 Matching sizes prove bytes moved. Only asserting on content — new strings
@@ -415,36 +416,40 @@ present *and* the strings they replaced absent — proves you are not looking at
 a cached or half-replaced page. See "Assert on content, not just on upload"
 below.
 
-### D2L rewrites your HTML on upload
+### D2L injects into your HTML when it serves it — not when it stores it
 
-**Measured 2026-08-12, across all six topics of one deploy.** The file sitting
-in Manage Files afterwards is not the file you uploaded. Every one of the six
-came back **exactly 7,090 bytes larger** — an identical delta across files
-ranging from 14 KB to 63 KB, so it is a fixed block injected into each.
+**Measured 2026-08-12.** Fetch a deployed topic over HTTP and it comes back
+**exactly 7,090 bytes larger** than the file you uploaded — an identical delta
+across six files ranging from 14 KB to 63 KB, so it is a fixed injected block.
+A page uploaded with **zero** `<script>` tags serves **17**, plus a
+**ReadSpeaker** ("Listen") toolbar and `templates.lcs.brightspace.com`.
 
-What lands in a page that was uploaded with **zero** `<script>` tags:
+**The stored file is untouched.** This was measured separately and it is the
+part that matters: Manage Files reports every topic at its *source* size
+(`01 Start Here.html` at 22.19 KB = 22,720 bytes, exactly the local file), and a
+replaced zip read back byte-identical to disk, hash and all. So D2L is not
+rewriting what you uploaded. It decorates HTML on the way out.
 
-- **17 `<script>` tags**
-- a **ReadSpeaker** ("Listen") toolbar
-- references to `templates.lcs.brightspace.com`
+Non-HTML is not touched at all: a zip served from the content root is
+byte-for-byte the file you uploaded.
 
-Three consequences, and the first two bite immediately:
+What follows from the split:
 
-- **Never verify by hash or by byte-equality against your source.** It cannot
-  match and never will. This is why the verification advice throughout this
-  file is *assert on content* — new strings present, replaced strings absent —
-  rather than compare files.
-- **A replaced file's size will not equal your local file's size.** Assert that
-  the size *changed*, not what it changed to.
+- **Manage Files sizes are your sizes.** You can compare them directly to the
+  local file, which is a stronger check than "it changed". Use it after a
+  replace.
+- **Never hash a *served* HTML topic against your source.** It cannot match.
+  Assert on content instead — new strings present, replaced strings absent.
+  Served non-HTML you *can* hash, and should.
 - **Your build cannot stay free of external hosts, however careful you are.**
   `shared/external-cdn` exists because campus policy may block external hosts,
-  and D2L injects three of its own regardless. Keep the rule — it governs what
-  *you* ship, which is the part you control — but do not read a clean lint run
-  as a promise about what students load.
+  and D2L injects three of its own on delivery. Keep the rule — it governs what
+  *you* ship, the part you control — but do not read a clean lint run as a
+  promise about what students load.
 
 None of this broke the deploy: the readiness global still read `true` through
-the shadow roots afterwards. It is a correctness trap for *verification*, not a
-reason to avoid the drop zone.
+the shadow roots. It is a trap for *verification*, not a reason to avoid the
+drop zone.
 
 ### Saving mid-upload
 
