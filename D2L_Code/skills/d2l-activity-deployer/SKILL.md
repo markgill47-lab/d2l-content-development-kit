@@ -380,22 +380,39 @@ fails and D2L then saves the upload as `name(1).html` copies instead of
 overwriting. Click the select-all checkbox and the Overwrite button by
 coordinates from a screenshot.
 
-**Confirm the ticks by reading the DOM, not by looking.** Screenshots are not
-trustworthy here: the renderer has hung mid-dialog and returned a garbage frame,
-and a previous miss was 16px off and looked fine at normal magnification. Walk
-every realm and shadow root collecting `input[type=checkbox]` where `checked` is
-true, and print the row text next to each. You want select-all plus exactly the
-files you intended, by name, before clicking Overwrite:
+**This dialog cannot be trusted to report its own state, by any means.** Both
+ways of asking it have been measured lying:
 
-```js
-// inside the traversal, for each checked box
-found.push({ text: rowText(n) });   // -> "01 Start Here.html19.28 KBWeb Page..."
-```
+- **Screenshots.** The renderer has hung mid-dialog and returned a garbage
+  frame, and a previous miss was 16px off and looked fine at normal
+  magnification.
+- **Reading the checkbox back from the DOM.** Measured across three builds in
+  the August 2026 pilot: `checked` reads back **independently of whether the
+  file was actually replaced**. It can report unchecked on a replace that
+  succeeded, and checked on one that did not.
 
-Reading state is safe; it is only *writing* it from JS that silently fails.
+An earlier version of this file said "reading state is safe; it is only writing
+it from JS that silently fails." That was wrong, and it was the more dangerous
+kind of wrong, because it told a careful person that a check was proof.
 
-Afterwards, reload the file list and assert `dupeCount === 0` against
-`/\(\d+\)\./` — a silent `name(1).html` is the failure this dialog produces.
+So: click select-all and Overwrite by coordinates, treat anything the dialog
+says about itself as a hint at best, and **prove the replace from the file
+listing afterwards** — which is the only thing here that has never lied.
+
+Reload the listing and assert all three:
+
+1. **No duplicates**, against `/\(\d+\)\./`. A silent `name(1).html` is one of
+   the two failures this dialog produces.
+2. **The size changed** to the new file's size. This is what catches the other
+   failure — a replace declined entirely leaves the *old* file in place, with
+   no duplicate anywhere to give it away, so a duplicate check alone passes
+   while nothing has been replaced.
+3. **The timestamp changed.** Sizes can coincide, especially on a small edit.
+
+Matching sizes prove bytes moved. Only asserting on content — new strings
+present *and* the strings they replaced absent — proves you are not looking at
+a cached or half-replaced page. See "Assert on content, not just on upload"
+below.
 
 ### Saving mid-upload
 

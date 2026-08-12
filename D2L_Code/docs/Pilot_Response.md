@@ -79,12 +79,18 @@ The report found the checkbox **also reads back wrong**, independent of whether
 the replace actually happened, and that the only trustworthy check is the
 resulting file listing: size and timestamp changed, no duplicate alongside.
 
-There is no evidence on the repo's side. That instruction was inherited from an
+There was no evidence on the repo's side. That instruction was inherited from an
 earlier session's notes; the report's is measured across three builds. The
 12 Aug deployment never exercised the dialog at all, because the content root
-was empty. **The report wins; the instruction should be corrected.** It is
-currently the more dangerous of the two, because it tells a careful person that
-a check is reliable when it is not.
+was empty.
+
+**FIXED, 12 Aug.** The skill now states that neither a screenshot nor a DOM
+read can be trusted here, and moves the proof to the file listing afterwards.
+It asserts three things rather than one, because the report's own reasoning
+implies a second failure the old duplicate-check could not see: a replace
+declined outright leaves the *old* file in place with no duplicate anywhere, so
+`dupeCount === 0` passes while nothing was replaced. Size and timestamp changes
+close that hole.
 
 ### 4.1 Drop zone creates one topic per file — PARTLY
 
@@ -162,7 +168,19 @@ for.
 3. **Model preview mode in the emulator** — the report's top technical fix, and
    the profile entries it needs are already written.
 4. **Add the origin question to the router** (4.2) — cheapest high-value fix.
-5. **Correct the replace-dialog instruction** (4.1) — currently actively
-   misleading.
+5. ~~Correct the replace-dialog instruction (4.1)~~ — **done 12 Aug.**
 6. **Write down the audience answer and the branding rule** — both are decisions
    that exist only in people's heads right now.
+
+## Already actioned from this report
+
+- **Replace-dialog trust (4.1)** — corrected in the deployer skill; see above.
+- **Browser setup (not in the report, found 12 Aug)** — the deployer skill's
+  step 1 is now a walkthrough covering extension sign-in and the Chrome
+  permission dialog, with a screenshot. This is Section 2's principle applied:
+  the setup a non-technical user is most likely to fail is now guided rather
+  than diagnosed after the fact.
+- **Instructor vs. intermediary (Section 2)** — partly answered.
+  `build-course-package.ps1` gives the intermediary-builds / instructor-imports
+  split a concrete form, and `D2L_Code/README.md` now names both deploy routes
+  and says which is for whom. The explicit written policy is still owed.
