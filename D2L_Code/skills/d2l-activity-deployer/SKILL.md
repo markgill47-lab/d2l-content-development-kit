@@ -403,16 +403,48 @@ Reload the listing and assert all three:
 
 1. **No duplicates**, against `/\(\d+\)\./`. A silent `name(1).html` is one of
    the two failures this dialog produces.
-2. **The size changed** to the new file's size. This is what catches the other
-   failure — a replace declined entirely leaves the *old* file in place, with
-   no duplicate anywhere to give it away, so a duplicate check alone passes
-   while nothing has been replaced.
+2. **The size changed.** This is what catches the other failure — a replace
+   declined entirely leaves the *old* file in place, with no duplicate anywhere
+   to give it away, so a duplicate check alone passes while nothing has been
+   replaced. Assert that it *changed*, **not** that it equals your local file's
+   size: it will not. See "D2L rewrites your HTML on upload" below.
 3. **The timestamp changed.** Sizes can coincide, especially on a small edit.
 
 Matching sizes prove bytes moved. Only asserting on content — new strings
 present *and* the strings they replaced absent — proves you are not looking at
 a cached or half-replaced page. See "Assert on content, not just on upload"
 below.
+
+### D2L rewrites your HTML on upload
+
+**Measured 2026-08-12, across all six topics of one deploy.** The file sitting
+in Manage Files afterwards is not the file you uploaded. Every one of the six
+came back **exactly 7,090 bytes larger** — an identical delta across files
+ranging from 14 KB to 63 KB, so it is a fixed block injected into each.
+
+What lands in a page that was uploaded with **zero** `<script>` tags:
+
+- **17 `<script>` tags**
+- a **ReadSpeaker** ("Listen") toolbar
+- references to `templates.lcs.brightspace.com`
+
+Three consequences, and the first two bite immediately:
+
+- **Never verify by hash or by byte-equality against your source.** It cannot
+  match and never will. This is why the verification advice throughout this
+  file is *assert on content* — new strings present, replaced strings absent —
+  rather than compare files.
+- **A replaced file's size will not equal your local file's size.** Assert that
+  the size *changed*, not what it changed to.
+- **Your build cannot stay free of external hosts, however careful you are.**
+  `shared/external-cdn` exists because campus policy may block external hosts,
+  and D2L injects three of its own regardless. Keep the rule — it governs what
+  *you* ship, which is the part you control — but do not read a clean lint run
+  as a promise about what students load.
+
+None of this broke the deploy: the readiness global still read `true` through
+the shadow roots afterwards. It is a correctness trap for *verification*, not a
+reason to avoid the drop zone.
 
 ### Saving mid-upload
 
