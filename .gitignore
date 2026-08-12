@@ -2,3 +2,8 @@
 Thumbs.db
 node_modules/
 *.log
+
+# Working notes naming a real tenant, course or ou. This repo is published, and
+# everything committed here redacts those to <ou> / <tenant>. Keep the real ones
+# in a *.local.md file, which stays on disk and out of the push.
+*.local.md

@@ -70,6 +70,32 @@ The input is inside a `d2l-labs-file-uploader` shadow root within the
 order: the page also has a generic drop zone that will happily accept the files
 and turn them into something useless while reporting success.
 
+### Second deployment, 2026-08-12: stopped halfway
+
+Deployed into a shared shell (ou `<ou>`) that a colleague was adding material to
+at the same time. The module was created by
+API exactly as above and read back clean. **Then the upload stalled**: the
+session was not permitted to run page JavaScript, and every automated route in
+this kit needs it, because neither file input is reachable through the
+accessibility tree — Manage Files keeps its input in a `blank.html` iframe, the
+drop zone keeps its in a shadow root inside `smart-curriculum`.
+
+Three things worth carrying forward, all now in the deployer skill:
+
+- **The refusal was silent and intermittent.** No dialog appeared for the user
+  to approve. The first patch call succeeded, an identically shaped second call
+  was refused, and plain navigation started being refused after that. One
+  success does not prove the route is open — probe twice.
+- **Probe before creating anything.** The module existed before the blockage
+  surfaced, which left an empty unit in someone else's live course. The check
+  costs seconds; the half-deployment cost the session.
+- **A coordinate click on the Manage Files Upload link is not reliable either.**
+  It opened the dialog on one page load and only focused the link on the next.
+
+`harness/preflight.ps1` now covers the local half of this (tooling, staging,
+lint, the CORS server) and prints faculty-readable fixes. The capability probe
+is the one check it cannot make, so it says so on every successful run.
+
 ### The two downloadable zips
 
 Both are built **into this folder**, not `dist/`, and both are linked as

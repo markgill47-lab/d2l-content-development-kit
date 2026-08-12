@@ -7,8 +7,11 @@ description: >-
   initialised. Reach for it whenever someone says they want to upload, deploy,
   publish, push, or update something in D2L, or asks why an upload did not take
   effect. Covers both browser-driven automation and the manual clicks, including
-  several traps that make a failed upload look like a successful one. Supersedes
-  the earlier version of this skill, which predates SCORM support.
+  several traps that make a failed upload look like a successful one. Opens with
+  a preflight gate that proves the session can actually finish an upload before
+  anything is created in the course, because the capability it depends on can be
+  refused silently. Supersedes the earlier version of this skill, which predates
+  SCORM support.
 ---
 
 # D2L Activity Deployer
@@ -27,6 +30,135 @@ Getting a build into D2L, and confirming it works. Verified against
   silence. Even opening and cancelling can do it.
 
 Both failures look fine until a student reports the activity is blank.
+
+---
+
+## Preflight: prove you can finish before you start
+
+**Create nothing in the course until every check below passes.** Not the module,
+not a folder, nothing.
+
+This ordering was bought the hard way. On 2026-08-12 the module was created
+first, by API, cleanly. Only afterwards did the upload capability turn out to be
+refused, which left an empty unit sitting in a live shell that a faculty member
+had no way to finish or tidy. Everything in this preflight is cheap; the
+half-deployment is not.
+
+Run the checks in order and **stop at the first failure**. Each one below carries
+the exact words to say, because the person waiting on you is usually faculty who
+did not ask for any of this detail.
+
+### 1. The capability probe — the one that gets missed
+
+Every automated upload path in this file depends on running JavaScript in the
+page, because **no file input here is reachable any other way**: Manage Files
+keeps its input in a `blank.html` iframe, the Lessons drop zone keeps its in a
+shadow root inside the `smart-curriculum` iframe, and the accessibility tree
+crosses neither. A ref-based upload tool has no ref to target. If page JS is
+unavailable, the whole automated route is unavailable, and you want to know that
+in the first ten seconds.
+
+**Probe with the real operation, not a benign stand-in.** A trivial eval can
+succeed while the operation you actually need is refused — they are judged
+separately. The representative probe is the picker suppression itself, run
+against Manage Files before anything exists:
+
+```js
+// If this returns, the automated route is open. If it is refused, stop.
+var proto = window.HTMLInputElement.prototype;
+var orig = proto.click;
+proto.click = function () { if (this.type === 'file') return; return orig.apply(this, arguments); };
+proto.__cdkPatched = true;
+({ ok: true, realms: window.frames.length });
+```
+
+**Run it twice, in two separate calls.** Measured 2026-08-12: the first call
+succeeded and a second, identically shaped call was refused minutes later in the
+same session, and plain page navigation began being refused shortly after that.
+One success is not proof. Two consecutive successes is the bar.
+
+**A refusal may produce no dialog at all.** The faculty member sees nothing —
+no prompt, no banner, no way to say yes. Do not tell them to "approve the
+dialog"; there may never be one. Say this instead:
+
+> Before I touch the course I need to check one thing, and it's come back
+> blocked: I'm not currently allowed to run the browser step that does the
+> uploading. Nothing has been created, so there's nothing to clean up. There
+> are two ways forward and both are fine — I can talk you through the fix,
+> which is a one-time setting, or you can click through two file pickers
+> yourself and I'll do everything else.
+
+The one-time fix is an allow rule in the project's `.claude/settings.json`.
+**You cannot write this file yourself** — an agent granting itself a permission
+is refused, correctly, and trying wastes a turn. Give the user the path and the
+contents and let them paste it:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude-in-chrome__javascript_tool",
+      "mcp__claude-in-chrome__navigate"
+    ]
+  }
+}
+```
+
+Then start a new session and re-run the probe. **Treat the probe as the
+authority, never the settings file** — the rule is the documented remedy, not a
+guarantee, and the only thing that proves the route is open is the probe passing
+twice. If it still fails, take the manual fallback below and do not keep
+retrying; retrying in new shapes is how you end up half-deployed anyway.
+
+### 2. The local half
+
+```powershell
+pwsh harness/preflight.ps1 -Stage <your-staging-folder>
+```
+
+That script checks node, python, the CORS server on 8757, that the staging
+folder holds what you think it holds, and that `lint.js` passes on it. It prints
+a plain-language fix for each failure. It cannot check the capability probe —
+that only exists inside the browser session, which is why the probe is step 1.
+
+### 3. The tenant half
+
+Read before you write, and confirm all three:
+
+- **The `ou` is the course you think it is.** Read the course name back and say
+  it out loud to the user before creating anything.
+- **The content root is what you expect**, from Manage Files' breadcrumb
+  (`/content/<year>/<ou>-<course>/`). Downloads linked as siblings from a topic
+  resolve against this and nothing else.
+- **Nothing collides by name.** `GET /content/root/` and compare module titles;
+  in Manage Files, compare file names. Shared shells are common — someone else
+  may be adding material in the same course while you work, and the Confirm File
+  Replace dialog is far more dangerous when a name collision is a real
+  possibility rather than an impossible one.
+
+### If preflight fails after something was already created
+
+Say so plainly and offer to remove it. An empty module deletes cleanly:
+
+```js
+fetch('/d2l/api/le/1.96/' + ou + '/content/modules/' + moduleId, {
+  method: 'DELETE', credentials: 'include',
+  headers: { 'X-Csrf-Token': D2L.LP.Web.Authentication.Xsrf.GetXsrfToken() }
+});
+```
+
+Read `/content/root/` back afterwards and confirm it is gone. Never delete
+anything you did not create in this session, and never delete a module that has
+acquired topics — ask first.
+
+### Leaving the patch behind
+
+The picker suppression lives in the page until that tab is **reloaded**. If you
+patch and then stop — refused mid-run, user changes their mind, anything — the
+tab is left in a modified state where a human's own click on a file input does
+nothing. Reload it yourself, and if you cannot, tell them in one line:
+
+> Press Ctrl+R on that D2L tab before you click anything in it.
 
 ---
 
@@ -164,6 +296,13 @@ native `<button>` does. Refs are still the right tool for *finding* things and
 for plain buttons — `Save` and `Overwrite` both worked by ref in the same
 session — but a ref click is not proof the control fired.
 
+**A coordinate click is not reliable either.** Measured 2026-08-12 on the same
+Manage Files **Upload** link: an identical coordinate click opened the dialog on
+one page load and, on a freshly reloaded page, only focused the link. The
+screenshot afterwards showed the folder listing with the link highlighted and no
+dialog. So neither ref nor coordinate is trustworthy on its own; only the
+assertion is.
+
 **Assert the state change, never the click's return value.** After clicking
 anything that is supposed to open a dialog, confirm it actually opened before
 continuing:
@@ -216,6 +355,41 @@ Other automation notes:
   above.
 - **Coordinates go stale** across navigations and re-renders. Re-screenshot
   between steps rather than batching a long click sequence from one snapshot.
+
+---
+
+## Manual fallback, for when the automated route is closed
+
+Preflight step 1 refuses, and the person in front of you wants their content
+deployed today. This works, and it costs them two file pickers.
+
+**Stage the files into two folders first**, so each picker is a Ctrl+A rather
+than a judgement call. Separating them is the point: it makes it impossible to
+send the zips through the drop zone, which would turn them into junk topics.
+
+```
+1-zips/     <- every download the pages link to
+2-topics/   <- the .html files, already named their final topic titles
+```
+
+Then give them exactly this, one step at a time, and wait after each:
+
+1. **Course Tools → Manage Files.** Confirm the breadcrumb reads
+   `content / <year> / <ou>-<course>` before uploading. Click **Upload**, select
+   everything in `1-zips`, click **Save**.
+2. **Content → the unit → Add Existing → the drop zone.** Select everything in
+   `2-topics` in one go. The input is `multiple`, so all of them upload together
+   and each topic is titled from its file name.
+3. **Do not** use *Add Existing → Course File* for a student-facing topic. It
+   keeps `.html` in the title, and the fix for that is a rename, which is the
+   one thing that silently destroys the page.
+
+Zips before topics, so the download links resolve the moment the pages appear.
+
+Then take back over. Everything after the bytes land is still yours to do and
+still worth doing: assert no `name(1).zip` duplicates, check the topic order,
+open the interactive topic and read its readiness global through the shadow
+roots, and confirm you have not disturbed anyone else's material in the shell.
 
 ---
 
