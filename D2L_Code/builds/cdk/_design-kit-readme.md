@@ -54,6 +54,22 @@ blocks read as one system.
 | `#F1EBE1` | Sand | page background |
 | `#EADFD0` | Warm border | card borders |
 
+## Accessibility applies whichever design guide you use
+
+Use this palette, your department's, or a publisher's — that part is the
+designer's call. **Meeting WCAG 2.1 AA contrast is not**: `4.5:1` for normal
+text, `3:1` for large text and meaningful UI boundaries.
+
+Measure it; do not eyeball it. This palette was measured on 12 Aug 2026 and
+**four of sixteen common pairings failed** — the two grey text tokens on light
+backgrounds, with `Faint` failing even the large-text bar. Full table, the
+reason a three-step grey hierarchy cannot all clear 4.5:1 on a light
+background, and the options are in `_design-tokens.md`.
+
+The lesson generalises past this palette: a design system can look settled,
+ship, and still be failing, because contrast is invisible to the person who can
+already read it.
+
 ## One adaptation worth copying
 
 These prototypes load Archivo, Epilogue and Public Sans from Google Fonts. When

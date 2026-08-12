@@ -31,6 +31,24 @@ from source silently.** It is the report's own Section 2 thesis applied to the
 kit's release process, and it should be fixed first, because until it is, every
 other fix on this list stays in `D2L_Code/` and reaches nobody.
 
+**The kit has no accessibility content, and its own palette fails.**
+
+Searching the whole of `D2L_Code/` for `wcag|contrast|accessib|a11y` returns
+only references to the *automation* accessibility tree, plus one line noting
+that D2L's Quizzes gives accommodations for free. There is no guidance for
+building accessible activities, and none of the 22 lint rules touch it.
+
+Measured 12 Aug 2026: **four of sixteen common pairings in the kit's own
+palette fail WCAG 2.1 AA**, with `Faint` (specified for kickers and captions —
+small text) failing even the 3:1 large-text bar at 2.21 on the page background.
+The CDK pages deployed to a live shell that day use these tokens.
+
+This matters more than its position on the report's list suggests, because a
+shipped palette propagates: every activity built with it inherits the failure,
+and contrast is invisible to anyone who can already read the text. Details and
+options are in `builds/cdk/_design-tokens.md`; the palette decision itself
+belongs to whoever owns branding.
+
 ---
 
 ## Findings, checked
