@@ -593,6 +593,89 @@ const RULES = [
   },
 
   {
+    id: 'shared/text-contrast',
+    avenues: ['scorm', 'topic', 'widget'],
+    severity: 'warn',
+    because: 'WCAG 2.1 AA wants 4.5:1 for normal text, 3:1 for large. Contrast is invisible to anyone ' +
+             'who can already read the page, so it ships broken and is only ever caught by measuring. ' +
+             'Measured 2026-08-12: four pairings in our own palette fail, one of them below the ' +
+             'large-text bar too.',
+    test(ctx) {
+      const out = [];
+
+      const srgb = v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+
+      // Only flat, opaque colours. Gradients, currentColor, named colours and
+      // anything translucent composite against something we cannot know here,
+      // and a guess would be worse than silence.
+      function parseColor(raw) {
+        if (!raw) return null;
+        const s = String(raw).trim().toLowerCase();
+        let m = /^#([0-9a-f]{3})$/.exec(s);
+        if (m) return [0, 1, 2].map(i => parseInt(m[1][i] + m[1][i], 16));
+        m = /^#([0-9a-f]{6})$/.exec(s);
+        if (m) return [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16));
+        m = /^rgba?\(\s*([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)\s*([,/]\s*([0-9.]+))?\s*\)$/.exec(s);
+        if (m) {
+          if (m[5] !== undefined && Number(m[5]) < 0.999) return null;   // translucent
+          return [1, 2, 3].map(i => Number(m[i]));
+        }
+        return null;
+      }
+
+      function ratio(a, b) {
+        const L = c => 0.2126 * srgb(c[0] / 255) + 0.7152 * srgb(c[1] / 255) + 0.0722 * srgb(c[2] / 255);
+        const [hi, lo] = [L(a), L(b)].sort((p, q) => q - p);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      for (const f of ctx.files.filter(f => isMarkup(f) || f.ext === '.css')) {
+        // Custom properties first, so `color: var(--muted)` resolves to a hex.
+        const vars = new Map();
+        for (const m of matches(f.text, /(--[\w-]+)\s*:\s*([^;{}]+)[;}]/g)) {
+          vars.set(m.groups[0].trim(), m.groups[1].trim());
+        }
+        const resolve = (val, depth = 0) => {
+          if (!val || depth > 4) return val;
+          const v = String(val).trim();
+          const m = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/.exec(v);
+          if (!m) return v;
+          return resolve(vars.has(m[1]) ? vars.get(m[1]) : m[2], depth + 1);
+        };
+
+        // Deliberately only pairs declared in the SAME block. Tracking what a
+        // page actually renders over would need a real cascade, which is its
+        // own tool. This under-reports on purpose rather than guessing.
+        for (const blk of matches(f.text, /\{([^{}]*)\}/g)) {
+          const body = blk.groups[0];
+          const fg = parseColor(resolve((/(?:^|[;\s])color\s*:\s*([^;]+)/i.exec(body) || [])[1]));
+          const bg = parseColor(resolve((/(?:^|[;\s])background(?:-color)?\s*:\s*([^;]+)/i.exec(body) || [])[1]));
+          if (!fg || !bg) continue;
+
+          // A colour can BE the content: a photon wavelength really is a
+          // specific visible colour. Those are exempt, but say so on purpose.
+          const near = f.raw.slice(Math.max(0, blk.index - 200), blk.index + blk.text.length);
+          if (/contrast-exempt/i.test(near)) continue;
+
+          const px = (/font-size\s*:\s*([\d.]+)px/i.exec(body) || [])[1];
+          const wt = (/font-weight\s*:\s*(\d{3}|bold)/i.exec(body) || [])[1];
+          const bold = wt === 'bold' || Number(wt) >= 700;
+          const large = px !== undefined && (Number(px) >= 24 || (Number(px) >= 18.66 && bold));
+          const need = large ? 3.0 : 4.5;
+
+          const r = ratio(fg, bg);
+          if (r + 0.005 < need) {
+            out.push(finding(this, f.rel, blk.line,
+              `Contrast ${r.toFixed(2)}:1 is below the ${need}:1 needed for ${large ? 'large' : 'normal'} text. ` +
+              'If this colour encodes a fact rather than styling, mark it /* contrast-exempt */.'));
+          }
+        }
+      }
+      return out;
+    }
+  },
+
+  {
     id: 'shared/missing-assets',
     avenues: ['scorm', 'topic', 'widget'],
     severity: 'error',
